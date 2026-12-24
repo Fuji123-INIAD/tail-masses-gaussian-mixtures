@@ -1,0 +1,10 @@
+groups 8580 splits 15432
+12 exact gradient and normalized rank pairs
+16 first midpoint projection/grid 0.478168 0.896349
+16 3 max projection/grid, bounds, NML 1.844974 1.098567 2.14382 1.598612 0.953883
+64 first midpoint projection/grid 0.376199 1.407172
+64 3 max projection/grid, bounds, NML 2.523791 1.609438 2.820544 2.109438 1.433068
+512 first midpoint projection/grid -1.472556 2.302053
+512 3 max projection/grid, bounds, NML 3.503845 2.564949 3.859218 3.009394 2.305285
+stencils 62, both observation regimes
+one-step log loss and upper certificate 0.094311 0.100833

@@ -1,0 +1,2270 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amsthm,amssymb}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\E}{\mathbb E}
+\newcommand{\R}{\mathbb R}
+\newcommand{\C}{\mathbb C}
+\newcommand{\Prob}{\mathbb P}
+\newcommand{\norm}[1]{\left\|#1\right\|}
+\DeclareMathOperator{\tr}{tr}
+\DeclareMathOperator{\diag}{diag}
+\DeclareMathOperator{\TV}{TV}
+\DeclareMathOperator{\vol}{vol}
+\allowdisplaybreaks
+\setlength{\emergencystretch}{2em}
+\hypersetup{pdfauthor={Yuki Fujita},pdftitle={Tail masses determine the information cost of Gaussian location mixtures},pdfsubject={Research preprint}}
+\author{Yuki Fujita\\[2pt]\small Independent Researcher\\
+\small\href{https://orcid.org/0009-0006-0581-6828}{ORCID 0009-0006-0581-6828}}
+\date{\small Preprint \(\cdot\) December 2026 \(\cdot\) \href{https://creativecommons.org/licenses/by/4.0/}{CC BY 4.0}}
+\title{Tail masses determine the information cost of Gaussian location mixtures}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We obtain a common asymptotic equivalent for Gaussian mixture entropy,
+weakly proper kernel-score encoding and sequential log loss.
+The relative error is uniform over the number of atoms and their
+prescribed masses. Each group of position coordinates incurs a penalty
+determined by the remaining mass. For kernel scores the observation
+region changes the degree cost by a factor of two.
+The proof counts reachable rounding reports, bounds the volume of
+a polynomial moment image and uses a local projection rule for
+arbitrary observation sequences.
+\end{abstract}
+
+\section{What is being predicted?}
+
+\subsection{Mixtures, scores and covers}
+
+Fix an integer $d\ge1$ and a number $a>0$. Write
+\[
+ C=[-1/2,1/2]^d,\qquad
+ K(x,y)=e^{-a|x-y|^2},\qquad c_a=(a/\pi)^{d/2}.
+\]
+Here $|\cdot|$ denotes Euclidean norm on vectors.
+For a Borel probability law $P$ on $C$, set
+\[
+ m_P(y)=\E_P K(X,y),\qquad
+ f_P(y)=c_a m_P(y),\qquad y\in\R^d.
+\]
+Thus $f_P$ is the density of a Gaussian location mixture with
+mixing law $P$ and common covariance $(2a)^{-1}I_d$.
+
+We consider four classes of mixing laws. The first contains all
+probability laws on $C$. The other three have representations
+\[
+ P=\sum_{j=1}^n w_j\delta_{x_j},\qquad x_j\in C.
+\]
+For equal masses, $w_j=1/n$. For at most $n$ arbitrary masses,
+the weights may be any nonnegative numbers summing to one, including
+zeros. For prescribed masses, the vector is fixed and known, with
+\[
+ w_1\ge\cdots\ge w_n>0,\qquad
+ \sum_{j=1}^n w_j=1,\qquad
+ R_j=\sum_{i=j}^n w_i,\qquad R_{n+1}=0.
+\]
+Locations may coincide in all three representations. Throughout,
+$n$ is a positive integer. The class and all its defining parameters
+are known when constructing a code, a cover or a predictor.
+
+The kernel loss is
+\[
+ S(P,y)=1-2m_P(y)+\int_C m_P\,dP.
+\]
+The observation region $\mathcal Y$ is either $C$ or $\R^d$.
+Write $\mathcal P$ for the current class. A deterministic code
+of integer length $\ell\ge0$ consists of an encoder
+$E\colon\mathcal P\to\{0,1\}^{\ell}$ and a bounded real-valued
+Borel loss $s_z$ on $\mathcal Y$ for every $z\in\{0,1\}^{\ell}$.
+The approximation requirement is
+\[
+ \sup_P\sup_{y\in\mathcal Y}
+ |s_{E(P)}(y)-S(P,y)|\le\epsilon.
+\]
+We require weak propriety, meaning that for every $P$ in the class,
+\[
+ \E_P s_{E(P)}(Y)\le \E_P s_z(Y)
+ \quad\text{for every }z\in\{0,1\}^{\ell}.
+\]
+A decoder defined only on reachable words and weakly proper
+among those words extends to all binary strings of length $\ell$
+by copying any reachable loss onto the unused strings.
+The approximation requirement already bounds each reachable
+loss, since $0\le S(P,y)\le2$.
+We measure the minimum length in nats by multiplying $\ell$ by
+$\log 2$.
+
+The expectation in weak propriety is under the mixing law $P$.
+The distinction from the smoothed law matters even for the exact
+score on $\mathcal Y=\R^d$. In dimension one, take $P=\delta_0$ and
+$P_h=(\delta_h+\delta_{-h})/2$ with $0<h\le1/2$.
+Gaussian integration gives
+\begin{align*}
+ &\E_{Y\sim f_{\delta_0}}
+       \bigl[S(P_h,Y)-S(\delta_0,Y)\bigr]\\
+ &\qquad=\frac{e^{-4ah^2}-1}{2}
+          +\sqrt{2}(1-e^{-ah^2/2})\\
+ &\qquad=(-2+1/\sqrt{2})ah^2+O_a(h^4).
+\end{align*}
+This is negative for sufficiently small $h>0$.
+
+For a class $\mathcal F$ and a nonnegative discrepancy $\Delta$,
+a cover of radius $\epsilon$ is a collection of centers $g$
+such that each $f\in\mathcal F$ satisfies
+$\Delta(f,g)\le\epsilon$ for some center. Write
+$N_\Delta(\epsilon)$ for the minimum cardinality, with the class
+understood. Unless specified otherwise, centers belong to
+$\mathcal F$. For kernel means we use the uniform distance on
+$\mathcal Y$ and also consider arbitrary real-valued function
+centers on $\mathcal Y$.
+
+For densities on $\R^d$ we use the conventions
+\begin{align*}
+ \TV(f,g)&=\frac12\int_{\R^d}|f-g|\,dy,\\
+ H^2(f,g)&=\frac12\int_{\R^d}(\sqrt f-\sqrt g)^2\,dy,\\
+ D_{\rm KL}(f\Vert g)&=\int_{\R^d} f\log(f/g)\,dy.
+\end{align*}
+The two directed discrepancies involving relative entropy are
+$\sqrt{D_{\rm KL}(f\Vert g)}$ and
+$\sqrt{D_{\rm KL}(g\Vert f)}$, with $g$ the center.
+For general density centers we use $0\log(0/t)=0$ for $t\ge0$
+and $s\log(s/0)=+\infty$ for $s>0$. Relative entropy in either
+direction is finite between any two densities in our classes,
+as follows from the Gaussian envelopes in Section~4.1.
+
+\subsection{Information cost}
+
+A small atom can move a substantial distance with little effect
+on the mixture. Several small atoms can also move together,
+with an effect proportional to their combined mass.
+This gives a reason to examine the mass remaining after the
+largest atoms have been accounted for. A second restriction comes
+from Gaussian smoothing, which rapidly attenuates high polynomial
+degrees. The formula below combines these two restrictions.
+
+List the multi-indices in $\mathbb Z_{\ge0}^d$ by nondecreasing
+total degree, in any fixed order within a degree. Write $k_r$ for
+the degree at rank $r$, starting with $k_1=0$. For $L>0$ and
+$\rho\in\{1/2,1\}$ put
+\[
+ c_r=\rho k_r\log(1\vee k_r),\qquad
+ u_r=L-c_r,\qquad [x]_+=\max(x,0).
+\]
+All logarithms are natural. Define $A=A(L,\rho)$ for the current
+class by
+\[
+\begin{array}{ll}
+ \text{class of mixing laws}& A\\ \hline
+ \text{all laws}&
+     \displaystyle\sum_{r\ge1}[u_r]_+\\[4pt]
+ n\text{ equal masses}&
+     \displaystyle\sum_{r\le dn}[u_r]_+\\[4pt]
+ \text{at most }n\text{ arbitrary masses}&
+     \displaystyle\sum_{r\le(d+1)n-1}[u_r]_+\\[4pt]
+ \text{prescribed masses }w&
+     \displaystyle\sum_{r\le dn}
+        [u_r+\log R_{\lceil r/d\rceil}]_+
+\end{array}
+\]
+The infinite sum has only finitely many positive terms.
+
+For a positive integer horizon $T$, a sequential predictor has
+joint density
+\[
+ Q(y^T)=\prod_{t=1}^T q_t(y_t\mid y^{t-1}).
+\]
+The conditional densities are finite, nonnegative Borel functions,
+jointly measurable in the observations and histories, and
+integrate to one for every history.
+We use pointwise versions of the densities in the individual-sequence
+criterion. A zero joint prediction at a sequence with positive
+comparator density incurs infinite log loss.
+The predictors constructed below are finite and positive everywhere.
+The lower bounds apply to arbitrary joint probability densities.
+
+\begin{theorem}\label{thm:main}
+For every fixed $d\ge1$ and $a>0$ there are constants
+$L_0=L_0(d,a)>e$ and $C_*=C_*(d,a)<\infty$ with the following
+property. For each of the four classes, each quantity $\mathcal C$
+listed below satisfies
+\[
+ |\mathcal C-A|\le C_*\frac{A}{\log L}
+ \qquad\text{whenever }L\ge L_0.
+\]
+The constants are uniform over $n\ge1$ and all admissible prescribed
+weight vectors. With $d,a$ fixed, the choice of class, the number
+of atoms and the prescribed weights may vary arbitrarily with
+the precision or horizon.
+
+\begin{enumerate}
+\item
+Let $L=\log(1/\epsilon)$. The quantities are the minimum score
+length in nats and the log covering number of the means $m_P$
+at uniform radius $\epsilon$ on $\mathcal Y$.
+For the latter, either class centers or arbitrary real-valued
+function centers on $\mathcal Y$ may be used.
+Take $\rho=1$ for $\mathcal Y=C$ and $\rho=1/2$
+for $\mathcal Y=\R^d$.
+
+\item
+Let $L=\log(1/\epsilon)$ and $\rho=1/2$.
+The quantities are the log covering numbers of the densities
+$f_P$ at radius $\epsilon$ in total variation, Hellinger distance
+or square root of relative entropy in either direction.
+Centers may be restricted to the density class or allowed to
+be arbitrary probability densities on $\R^d$.
+
+\item
+Let $L=\tfrac12\log T$ and $\rho=1/2$.
+The quantities are the two minimax values
+\begin{align*}
+ \mathcal R_T&=
+    \inf_Q\sup_{P,\,y^T\in(\R^d)^T}
+       \log\frac{\prod_{t=1}^T f_P(y_t)}{Q(y^T)},\\
+ \mathcal D_T&=
+    \inf_Q\sup_P
+       D_{\rm KL}(f_P^{\otimes T}\Vert Q).
+\end{align*}
+Here $P$ ranges over the current class and $Q$ ranges over
+sequential predictors. Equivalently, the horizon condition is
+$T\ge T_0(d,a)=\lceil e^{2L_0(d,a)}\rceil$.
+\end{enumerate}
+\end{theorem}
+
+In particular, each quantity is
+$(1+O_{d,a}(1/\log L))A$.
+The uniformity concerns the accuracy of the formula.
+A code or predictor may be chosen separately for each specified
+class and precision or horizon.
+
+For two atoms with $w_2=e^{-\gamma L}$ and fixed $\gamma>0$,
+the prescribed-mass formula gives
+\[
+ A=dL\bigl(1+[1-\gamma]_+\bigr)+O_d(1)
+\]
+for large $L$. For the full class the leading term is
+\[
+ \frac{L}{(d+1)!}
+ \left(\frac{L}{\rho\log L}\right)^d.
+\]
+The transition between finite and unrestricted mixtures also
+distinguishes equal and free masses. In dimension one, take
+$\rho=1/2$, put $J=L/\log L$ and suppose $n\sim J$.
+Since $k_r=r-1$, summation on the scale $r/J$ gives
+\begin{align*}
+ A_{\rm equal}
+  &\sim LJ\int_0^1(1-x/2)\,dx=\tfrac34 LJ,\\
+ A_{\rm free}
+  &\sim LJ\int_0^2(1-x/2)\,dx=LJ.
+\end{align*}
+The second expression is also the leading term for all laws.
+These Riemann sums illustrate the effect of the degree cost
+within the available number of coordinates.
+
+The theorem concerns description length and prediction loss.
+The encoders and predictors are mathematical maps with access to
+the specified class. There is no assumption of efficient search
+or finite-precision arithmetic.
+
+\subsection{Relation to earlier work}
+
+The comparisons below concern the stated results in the
+versions cited. Finite approximation and entropy bounds for
+Gaussian mixtures are closely related. Ma, Wu and Yang
+\cite[arXiv v2, Propositions~5--6 and Lemma~13]{mwy}
+give multivariate component approximation bounds and a univariate
+global uniform entropy upper bound through finite approximation.
+The approximating mixing weights can be chosen in that problem.
+For fixed dimension and fixed compact mixing support, Jiang
+\cite[Assumption~1 and Lemma~7, equations~(35)--(37)]{jiang}
+gives a global Hellinger cover with simultaneous log-density
+control on a growing ball. The log cardinality of this cover
+has the unrestricted upper order $L^{d+1}/(\log L)^d$.
+
+For mixtures with at most $k$ components, Doss, Wu, Yang and Zhou
+\cite[Lemma~4.1 and Theorem~4.2]{doss} give local Hellinger
+covering bounds and moment comparisons through order $2k-1$,
+with dependence on $k$.
+Hundrieser and Manole
+\cite[Theorem~2.2 and Proposition~2.4]{hm} study local bracketing
+in dimension one for finite mixtures and for unrestricted
+compactly supported mixing laws.
+Wang and Li \cite[Corollary~3.2, equations~(3.8)--(3.9)]{wl}
+give multivariate local bracketing and entropy integral bounds
+for square-root densities with cube-supported mixing laws,
+under their condition $R\ge1$.
+The global quantity considered here tracks the coefficient as the
+number of atoms grows and as individual prescribed masses tend to
+zero. An approximation that can choose its own weights, or a local
+bound with constants depending on the component count, need not
+determine this quantity.
+
+Scaling the locations and observations by $\sqrt{2a}$ gives
+unit covariance, with the scaled mixing cube contained in a
+fixed ball whose radius can be taken at least two.
+For mixing laws supported in such a ball, Jia, Polyanskiy and Wu
+\cite[Theorems~1 and~21]{jpw} compare relative entropy and
+chi-square divergence, respectively, with squared Hellinger
+distance. Lee and Ma \cite[Theorem~1]{lm} bound the sum of the
+two directed relative entropies and the maximum of the two
+chi-square divergences by squared Hellinger distance times
+constants depending only on the support radius.
+Jung and Gao \cite[arXiv v3, Theorem~2.1 and Corollary~2.4]{jg}
+give comparisons of the square root of chi-square divergence
+and of Hellinger distance with total variation, respectively.
+The loss in the power of total variation tends to zero as
+total variation decreases.
+A loss in logarithmic precision can affect many small tail masses
+simultaneously. We use a convolution argument for the total variation
+lower bound and explicit feature estimates for the upper bounds.
+
+The loss used here is a positive affine rescaling of the
+kernel score studied by Steinwart and Ziegel
+\cite[arXiv, Definition~1.1 and Theorem~1.1]{sz}.
+Their embedding identity gives propriety and characterizes
+strict propriety by injectivity of the embedding.
+Frongillo and Kash \cite[arXiv v4, Theorem~6.2]{fk}
+relate finite elicitable properties on convex Hilbert-space
+domains to power diagrams. In the present encoding problem the
+number of reachable reports and the uniform approximation of the
+whole loss function both enter the cost.
+For atomic moment maps, the connection between interpolation
+codimension and Jacobian rank appears in di Dio and Schm\"udgen
+\cite[arXiv v2, Proposition~52 and the proof of Theorem~53]{ds}.
+Brambilla and Ottaviani \cite[arXiv, Theorem~1.1]{bo}
+give an exposition of generic projective double-point
+interpolation in characteristic zero, including its exceptions.
+Our rank argument allows a boundary layer
+of additional monomials and also handles gradient conditions
+without value conditions. We give the quantitative determinant
+and image-volume estimates used here.
+
+Jia, Polyanskiy and Wu
+\cite[Definition~10 and Corollary~11]{jpw}
+characterize expected sequential relative entropy risk up to
+multiplicative constants through global entropy for
+Hellinger-compact subclasses of Gaussian mixtures under their
+support assumptions. Each fixed class above is Hellinger compact.
+Indeed the mixing classes are weakly compact, and weak convergence
+of the mixing laws gives pointwise density convergence with a
+common integrable Gaussian upper envelope.
+Haussler and Opper \cite[Lemmas~6--7]{ho} give finite-sample
+entropy bounds for expected redundancy under total boundedness
+and a divergence comparison. Their Theorem~5(1) also transfers
+suitable slowly varying entropy equivalents for fixed classes
+under its hypotheses, including a one-step affinity condition.
+Here Hellinger compactness and the relative entropy comparison
+above permit application of the finite-sample bounds separately
+at each horizon. The upper and lower entropy terms have
+coefficient one, with radii of order $T^{-1/2}$ and
+$T^{-1/2}(\log T)^{d+2}$, respectively.
+Passage between covers and partitions of bounded diameter
+costs at most a constant factor in radius.
+Thus the expected-loss conclusion follows from sharp entropy
+estimates. Sections~4.3--4.4 also give a direct argument using
+a mixture of product densities and a packing affinity bound.
+
+For individual sequences, Cesa-Bianchi and Lugosi
+\cite[equation~(4) and Theorem~3]{cl} give a covering term
+with coefficient one and an entropy integral. Their metric
+accumulates squared uniform differences of conditional log
+densities. For distinct Gaussian translates the log-density
+difference is a nonconstant affine function of the observation,
+so this metric is infinite on the whole observation space.
+Gr\"unwald and Mehta
+\cite[Assumption~(A1), Theorem~10 and Corollary~14]{gm}
+use covers and local fluctuation bounds for normalized maximum
+likelihood under bounded loss differences. Their supervised
+covering bound also imposes a Lipschitz condition on the
+parametrization.
+
+Our individual-sequence construction uses projected gradient
+descent on a Hilbert ball within each cell and likelihood
+weighting across cells. Centering the features makes the
+normalization independent of the current vector. An integrable
+quadratic term in the prediction density yields a pointwise
+bound on the whole observation space.
+The common sum in Theorem~\ref{thm:main} tracks prescribed
+tail masses across the transition from finite to unrestricted
+mixtures.
+
+\section{Upper bound by counting only reachable words}
+
+\subsection{Nearest rounding}
+
+We first treat equal masses as prescribed weights $w_j=1/n$.
+The passage to the unpenalized equal-mass formula will be made
+in Section~\ref{subsec:comparison}.
+
+For a multi-index $i=(i_1,\ldots,i_d)$ of degree
+$k=|i|=\sum_{j=1}^d i_j$ write
+$i!=\prod_j i_j!$ and $x^i=\prod_j x_j^{i_j}$. Set
+\[
+ M_i^2=\frac{(2a)^k}{i!},\qquad
+ \phi_i(x)=M_i e^{-a|x|^2}x^i,\qquad
+ a_i(P)=\E_P\phi_i(X).
+\]
+The exponential series gives
+\[
+ K(x,y)=\langle\phi(x),\phi(y)\rangle,\qquad
+ \norm{\phi(y)}_{\ell^2}=1.
+\]
+The mean vector $\mu_P=(a_i(P))_i$ has norm at most one and
+\[
+ m_P(y)=\langle\mu_P,\phi(y)\rangle,\qquad
+ S(P,y)=\norm{\mu_P-\phi(y)}_{\ell^2}^2.
+\]
+
+Fix $D=3$ throughout and choose $\eta>0$ sufficiently small
+depending only on $d,a$, including for the density estimates
+of Section~4.1. We use $0<\epsilon\le1$. For each $i$ put
+\[
+ \delta_i=\eta\epsilon D^{-k}
+ \begin{cases}
+  M_i^{-1},&\rho=1,\\
+  1,&\rho=1/2.
+ \end{cases}
+\]
+Choose a step $s_i\in[\delta_i,2\delta_i]$ and round $a_i(P)$
+to a nearest point of $s_i\mathbb Z$, breaking ties toward zero.
+Write $\widehat\mu_P$ for the rounded vector.
+
+On $C$ one has $|\phi_i(x)|\le M_i$. The factorial bounds and
+$1\le k!/i!\le d^k$ give
+\[
+ \log M_i=-\tfrac12 k\log(1\vee k)+O_{d,a}(k+1).
+\]
+Consequently $M_i<\delta_i/2$ for all sufficiently large $k$.
+Only a deterministic finite set of coordinates can round away
+from zero, uniformly over $P$ and the step choices.
+For each fixed realization of the steps, every such rounded
+coordinate takes only finitely many values as $P$ varies,
+since $|a_i(P)|\le M_i$ and $s_i>0$.
+
+Use the rounded vector as the report and decode it by
+\[
+ s_{\widehat\mu_P}(y)=\norm{\widehat\mu_P-\phi(y)}_{\ell^2}^2.
+\]
+The decoded loss is bounded and Borel for each reachable
+vector $z$. For any such vector,
+\[
+ \E_P\norm{z-\phi(Y)}_{\ell^2}^2
+ =\norm{z-\mu_P}_{\ell^2}^2+1-\norm{\mu_P}_{\ell^2}^2.
+\]
+Coordinatewise nearest rounding minimizes the first term over
+the product grid in $\ell^2$, hence over the reachable reports.
+This proves weak propriety for every choice of steps, including
+after assigning copies of reachable losses to unused strings.
+
+Let $e_i=\widehat\mu_{P,i}-a_i(P)$. Since the grid contains zero,
+\[
+ |e_i|\le\min(\delta_i,|a_i(P)|),\qquad
+ |\widehat\mu_{P,i}+a_i(P)|\le3M_i.
+\]
+For $\rho=1$ and $y\in C$ the error in decoded loss is at most
+\[
+ \sum_i |e_i|
+ \bigl(2|\phi_i(y)|+|\widehat\mu_{P,i}+a_i(P)|\bigr)
+ \le5\sum_i M_i\delta_i.
+\]
+For $\rho=1/2$ one has
+\[
+ \norm{\widehat\mu_P-\mu_P}_{\ell^2}
+ \le\left(\sum_i\delta_i^2\right)^{1/2}
+ =O_{d,D}(\eta\epsilon).
+\]
+Put $t=\norm{\widehat\mu_P-\mu_P}_{\ell^2}$. Since
+$\epsilon\le1$, choosing $\eta$ sufficiently small ensures
+$t\le1$ and hence $t^2\le t$. The unit feature norm and
+$\norm{\mu_P}\le1$ bound the squared-loss error on all of
+$\R^d$ by $4t+t^2\le5t=O_{d,D}(\eta\epsilon)$.
+
+There are $\binom{k+d-1}{d-1}$ indices of degree $k$. Thus the
+series in the two error bounds converge, and the required error
+is at most $\epsilon$ for our choice of $\eta$. The corresponding
+linear estimates for $\langle\mu_P,\phi(y)\rangle$ show that the
+mean functions of any two laws giving the same report differ by
+at most $\epsilon$ on $\mathcal Y$, after decreasing $\eta$ if
+necessary. Choosing one law from each nonempty report gives a
+cover with class centers.
+
+\subsection{Splitting the cost}
+
+For the prescribed-mass class put
+\[
+ h_r=-\log R_{\lceil r/d\rceil}\quad(1\le r\le dn),
+ \qquad h_r=+\infty\quad(r>dn).
+\]
+For free masses put $h_r=0$ up to rank $(d+1)n-1$ and
+$h_r=+\infty$ afterwards. For all laws put $h_r=0$ for every $r$.
+At present the equal-mass case uses the prescribed-mass convention.
+With $[u-\infty]_+=0$ we have
+\[
+ A=\sum_{r\ge1}[u_r-h_r]_+.
+\]
+Let $b$ be the number of positive summands and put $m_0=b^{1/d}$.
+The sequences $u_r$ and $h_r$ are respectively nonincreasing and
+nondecreasing. The positive summands therefore form a prefix.
+Since $h_1=c_1=0$ and the number of indices through degree $k$
+is $\binom{k+d}{d}$, for sufficiently large $L$ we have
+\[
+ 1\le b=O_d\bigl((L/\log L)^d\bigr).
+\]
+Set
+\[
+ s=\max(u_{b+1},h_b).
+\]
+This is finite and nonnegative. We have
+$h_b\le s\le u_b$ and $u_{b+1}\le s\le h_{b+1}$.
+It follows rank by rank that
+\begin{equation}\label{eq:split}
+ A=\sum_{r\ge1}[u_r-s]_+
+   +\sum_{r\ge1}[s-h_r]_+.
+\end{equation}
+This identity also covers ties and a finite capacity reached at
+rank $b$.
+
+For prescribed masses let $q$ be the number of $j$ for which
+$R_j>e^{-s}$. Then $dq\le b$. For $j\le q$ subdivide each
+coordinate of the location $x_j$ into
+\[
+ \left\lceil(q+1)e^s w_j\right\rceil
+\]
+equal intervals. Their lengths are at most
+$\min(1,e^{-s}/((q+1)w_j))$.
+Leave the remaining atoms unrestricted. In each parameter box
+the sum of the weighted location displacements between any two
+configurations is $O_d(e^{-s})$, since
+$R_{q+1}\le e^{-s}$. The case $q=0$ uses one box.
+For $j\le q$, use $w_j\le R_j$ and $e^sR_j>1$ to obtain
+\begin{align*}
+ \log(\text{number of boxes})
+ &\le d\sum_{j=1}^q
+     \bigl(s+\log R_j+\log(2(q+1))\bigr)\\
+ &\le \sum_r[s-h_r]_++O_d(b\log(2b)).
+\end{align*}
+
+For free masses, $s>0$ implies that the capacity $(d+1)n-1$
+equals $b$. In this case use $\lceil e^s\rceil$ equal intervals
+per location coordinate and $\lceil ne^s\rceil$ equal intervals
+in $[0,1]$ per independent weight coordinate among the first
+$n-1$ weights. The respective meshes are at most $e^{-s}$
+and $e^{-s}/n$.
+Determine the last weight by subtraction and intersect each box
+with the weight simplex. The total change in the weights in
+$\ell^1$ is at most $2e^{-s}$.
+The log number of boxes is at most
+\[
+ bs+O_d(b\log(2b))
+ =\sum_r[s-h_r]_++O_d(b\log(2b)).
+\]
+When $s=0$ one box suffices. For all laws $s=0$ automatically.
+
+\subsection{Counting the reports}
+
+By differentiating $\phi_i$ on $C$,
+\[
+ \sup_{x\in C}|\nabla\phi_i(x)|
+ \le C_0(1+k)M_i,
+\]
+where $C_0$ depends only on $d,a$. Together with the bound on
+weight changes and the unrestricted tail mass, this shows that
+the range of $a_i(P)$ within any box lies in an interval of
+width at most
+\begin{equation}\label{eq:width}
+ C_0'(1+k)M_i e^{-s}.
+\end{equation}
+For the single box with $s=0$ this follows directly from
+$|a_i(P)|\le M_i$.
+
+To count reports, choose the steps independently and uniformly
+on $[\delta_i,2\delta_i]$ for the finite set of coordinates that
+can round away from zero. The other coordinates may use any
+allowed steps.
+
+For a single step with parameter $\delta$, nearest rounding
+with the specified tie rule is nondecreasing and changes
+values only at $(j+1/2)s_i$, $j\in\mathbb Z$.
+At each boundary the tie value is one of the two adjacent
+values. The positive boundaries correspond to $j\ge0$.
+Their expected counting measure has density at $x>0$ equal to
+\[
+ \frac1\delta
+ \sum_{\substack{j\ge0\\
+        x/(2\delta)\le j+1/2\le x/\delta}}
+        \frac1{j+1/2}.
+\]
+For $0<x<\delta$ the sum contains at most the term for
+$j=0$, of size two. For $x\ge\delta$ there are at most
+$x/(2\delta)+1$ terms, each at most $2\delta/x$.
+Thus the density is at most $3/\delta$. Reflection gives
+the same bound for $x<0$, and there is no boundary at zero.
+The expected number of boundaries in an interval of width $v$
+is at most $3v/\delta$.
+
+For each box and coordinate fix a containing interval as in
+\eqref{eq:width} independently of the steps.
+The number of distinct rounded values on this interval is
+at most one plus the number of boundaries in the closed interval.
+A continuously distributed step places a boundary at either
+fixed endpoint with probability zero.
+The product of these bounds over the potentially nonzero
+coordinates dominates the number of reachable reports in the box.
+Independence, \eqref{eq:width} and the factorial estimate give
+the following upper bound on the expectation of this product,
+with one factor per potentially nonzero coordinate,
+\[
+ \prod_r\left(1+
+   \exp\{u_r-s+C_1(k_r+1)\}\right).
+\]
+In the compact observation case the dependence on $M_i$ in the
+ratio of width to step is $M_i^2$. In the whole-space case it
+is $M_i$. This accounts for the two values of $\rho$.
+
+Sum the products over the parameter boxes and choose a realization
+of the steps for which the sum is no larger than its expectation.
+For an upper bound we may extend the displayed product to all ranks.
+Since
+\[
+ L-s\le c_{b+1}=O_d(m_0\log(2m_0)),
+\]
+there is a sufficiently large fixed $C_2=C_2(d,a)$ such that
+\[
+ k_r>C_2m_0
+ \quad\Longrightarrow\quad
+ u_r-s+C_1(k_r+1)\le-k_r.
+\]
+The sum of the logarithms of these high-degree factors is bounded
+by a constant, using the count of indices at each degree.
+There are $O_{d,a}(b)$ indices with $k_r\le C_2m_0$, and for these
+\[
+ \log\left(1+e^{u_r-s+C_1(k_r+1)}\right)
+ \le [u_r-s]_++O_{d,a}(k_r+1).
+\]
+The log product is therefore at most
+\[
+ \sum_r[u_r-s]_++O_{d,a}(bm_0).
+\]
+Combining the box count and \eqref{eq:split}, and using
+$\log(2b)=O_d(m_0)$, gives
+\begin{equation}\label{eq:upper}
+ \log N_{\rm word}\le A+O_{d,a}(bm_0),
+\end{equation}
+where $N_{\rm word}$ is the number of nonempty reports for the
+chosen steps. Encoding their indices in binary adds less than
+$\log 2$ nats to this bound. The representative construction
+gives the same upper bound for the log covering number.
+
+\section{Lower bound by local observations and volume}
+
+The lower bound will apply to arbitrary decoded losses satisfying
+the approximation requirement, without using propriety.
+For a small number of active coordinates, paying an additional
+cost of order $L$ for the unknown constant in a score could
+change the leading term. We eliminate this constant using a
+single additional observation functional.
+
+\subsection{Moving groups}
+
+Continue with $b$ as defined in Section~2.2.
+For prescribed masses let
+\[
+ q=\lceil b/d\rceil,\qquad p=dq.
+\]
+Then $q\le n$. We construct $q$ disjoint groups of atoms with
+total masses $\beta_j$ satisfying
+\begin{equation}\label{eq:groups}
+ \beta_j\ge\frac{R_j}{2q},\qquad 1\le j\le q.
+\end{equation}
+Use singleton $j$ while $w_j\ge R_j/(2q)$.
+If this procedure first fails at $j_0$, put
+$\tau=R_{j_0}/(2q)$. Every remaining atom has mass less than
+$\tau$ by the ordering of the weights.
+Accumulate unused atoms greedily until their mass reaches $\tau$,
+then start the next group. Each such group consumes less than
+$2\tau=R_{j_0}/q$. Before the last required group, at most
+$q-1$ groups have been taken from the mass $R_{j_0}=2q\tau$,
+so at least $2\tau$ remains. Since $R_j\le R_{j_0}$ for
+$j\ge j_0$, the resulting groups satisfy \eqref{eq:groups}.
+Any unused atoms are frozen at fixed locations. Move each group
+as a single point $x_j\in C$.
+
+For all laws use $q=\lceil b/d\rceil$ equal groups of mass $1/q$,
+with $p=dq$. For free masses take
+\[
+ q=\left\lceil\frac{b+1}{d+1}\right\rceil\le n,\qquad
+ p=(d+1)q-1.
+\]
+Use $q$ locations and let
+\[
+ \frac1{2q}\le\beta_j\le\frac1q\quad(1\le j<q),
+ \qquad \beta_q=1-\sum_{j<q}\beta_j.
+\]
+In particular, $\beta_q\ge1/q$. When $q=1$ there is no free
+weight coordinate and $\beta_1=1$.
+In all cases
+\[
+ b\le p\le b+d.
+\]
+The parameter domain $\Omega$ is $C^q$ for fixed group masses
+and the product of $C^q$ with the indicated $(q-1)$-dimensional
+weight box for free masses. Its dimension is $p$.
+
+\subsection{Selecting ordinary monomials}
+
+Choose a positive integer
+\[
+ m=(d!p)^{1/d}+O_d(1)
+\]
+large enough that
+\begin{equation}\label{eq:degree}
+ \binom{m+d}{d}>p+1+(m+1)^{d-1}.
+\end{equation}
+Such a choice follows from
+$\binom{m+d}{d}=m^d/d!+O_d((1+m)^{d-1})$
+by adding a sufficiently large constant before rounding up.
+In particular $m\asymp_d m_0$.
+
+We show that there is a set $I$ of $p$ nonconstant monomials
+of degree at most $m$ whose ordinary moment map has a nonsingular
+derivative somewhere in the parameter domain.
+
+Start with the space of polynomials of total degree at most $m$.
+At successive interior points of $C$ impose all $d$ gradient
+evaluations. In the free-mass case also impose a value evaluation
+at each point. Before the last point, at most $(q-1)d=p-d$
+conditions have been imposed in the fixed-mass case, and at most
+$(q-1)(d+1)=p-d$ in the free-mass case. By \eqref{eq:degree}
+the remaining kernel at each step has dimension greater than
+$d+1+(m+1)^{d-1}$. In particular the original space has
+dimension greater than $p+1$, the total number of evaluations
+in the free-mass case.
+
+Choose a basis of this kernel with distinct leading exponents
+in lexicographic order, by elimination on the monomial
+coefficients. An affine hyperplane contains at most
+$(m+1)^{d-1}$ points of $\{0,\ldots,m\}^d$, as one coordinate
+is determined by the others. Hence among the leading exponents
+we can choose $d$ linearly independent ones for the gradient
+conditions, or $d+1$ affinely independent ones when a value
+condition is included. For $d=1$ the hyperplane bound is one,
+so it excludes at most one exponent, including the origin
+when testing linear independence.
+
+Apply the Euler derivatives $x_j\partial_j$ to the chosen
+polynomials, adding a value row in the latter case.
+In the resulting square determinant the coefficient at the
+product of the leading monomials is the product of their leading
+coefficients times the determinant of the exponent columns.
+In the value case these columns are augmented by a row of ones.
+The coefficient is nonzero by the chosen independence.
+Every product using a lower monomial is lexicographically smaller.
+Thus the determinant is a nonzero polynomial. At some interior
+point off the coordinate hyperplanes it is nonzero, and ordinary
+gradient evaluation has the same rank there. This point is
+automatically distinct from the preceding ones, since all
+the chosen polynomials have zero gradient at each preceding
+point and the determinant vanishes there.
+
+The chosen evaluations have full incremental rank on the
+previous kernel, so all the rows obtained by this procedure
+are independent. In the free-mass case replace the first
+$q-1$ value rows by their differences against the last value
+row and then drop that last row. The remaining rows are still
+independent. These differences and all gradient rows annihilate
+constants. We may therefore select a nonsingular minor on $p$
+nonconstant monomials, indexed by $I$.
+
+The derivative of the map of their ordinary moments has position
+columns equal to the corresponding gradient columns multiplied
+by $\beta_j$ at location $j$. In the free-mass case its remaining
+columns are the differences of the monomial values at $x_j$
+and $x_q$. After the factor $\prod_j\beta_j^d$ is removed,
+the determinant is a nonzero polynomial in the position coordinates
+with integer coefficients. Each term has total degree
+\begin{equation}\label{eq:homogeneous}
+ \sum_{i\in I}|i|-dq.
+\end{equation}
+Indeed each of the $dq$ position differentiations lowers the
+degree by one, while a value difference preserves homogeneity
+in all position coordinates together.
+When $q=1$ we choose the $d$ coordinate monomials. In the
+free-mass case dropping the sole value row leaves just the
+$d$ gradient rows. The determinant after mass removal is then
+a nonzero constant of degree zero.
+
+\paragraph{Two atoms on a line.}
+For degrees one and two, the two position columns after mass
+removal are $(1,2x_j)^{\mathsf T}$. Their determinant is
+$2(x_2-x_1)$. With a free mass take degrees one through three
+and write $v(x)=(x,x^2,x^3)^{\mathsf T}$. The columns become
+\[
+ v'(x_1),\qquad v'(x_2),\qquad v(x_1)-v(x_2).
+\]
+Translation of the origin to $x_2$ acts by a triangular row
+operation of determinant one, since constants cancel.
+Expansion with $x_2=0$ gives absolute determinant
+$(x_1-x_2)^4$.
+
+\subsection{Removing the unknown constant}
+
+Let $M$ be the least even integer strictly greater than $m$.
+Put
+\[
+ h=\frac1{2M^\rho},\qquad
+ D_j U(y)=\frac{U(y+he_j)-U(y-he_j)}{4ah},
+\]
+where $e_j$ is the $j$th coordinate vector.
+For a multi-index $i$ use $D^i=\prod_jD_j^{i_j}$ and define
+\[
+ \Lambda_i(U)=D^i\bigl(e^{a|y|^2}U(y)\bigr)\big|_{y=0}.
+\]
+For every $|i|\le M$ the stencil points satisfy
+$\sum_j|y_j|\le |i|h$. They lie in $C$ for $\rho=1$,
+and have Euclidean norm at most $\sqrt M/2$ for $\rho=1/2$.
+These statements include the additional index
+$\star=Me_1$.
+
+Since
+\[
+ e^{a|y|^2}K(x,y)=e^{-a|x|^2}e^{2ax\cdot y},
+\]
+the difference formula gives
+\begin{align}
+ \Lambda_i(m_P)&=\E_P F_i(X),\label{eq:stencil}\\
+ F_i(x)&=e^{-a|x|^2}
+   \prod_{j=1}^d
+   \left(\frac{\sinh(2ahx_j)}{2ah}\right)^{i_j}.
+ \nonumber
+\end{align}
+The absolute sum of the difference coefficients before
+multiplication by $e^{a|y|^2}$ is at most $(2ah)^{-|i|}$.
+Consequently, if $\norm U_{\infty,\mathcal Y}\le2\epsilon$,
+then for a sufficiently large constant $C_3=C_3(d,a)$,
+\begin{equation}\label{eq:stencilerror}
+ |\Lambda_i(U)|\le l_i,\qquad
+ l_i=e^{-L+C_3M}M^{\rho|i|},\qquad |i|\le M.
+\end{equation}
+
+Consider any one nonempty report of a score code, or any one
+nonempty ball of a mean cover, and fix a reference law $P_0$
+in it. For the cover,
+$\norm{m_P-m_{P_0}}_{\infty,\mathcal Y}\le2\epsilon$
+for every other member $P$, including when the center is
+outside the class. In this case put $U_P=m_P-m_{P_0}$ and
+$\alpha(P)=0$. For the score code, the two exact scores
+differ by at most $2\epsilon$, so
+\[
+ m_P-m_{P_0}=\alpha(P)+U_P,\qquad
+ \norm{U_P}_{\infty,\mathcal Y}\le\epsilon,
+\]
+where $\alpha(P)$ is half the difference of the two self-terms
+$\int m_P\,dP$ and $\int m_{P_0}\,dP_0$.
+
+Set $\gamma_i=\Lambda_i(1)$. For scores put
+$\theta_i=\gamma_i/\gamma_\star$ and for means put $\theta_i=0$.
+Use the functions
+\[
+ G_i=F_i-\theta_i F_\star,\qquad i\in I.
+\]
+We next justify the denominator and the uniform bound
+$|\theta_i|\le e^{O_a(M)}$.
+
+Let $Z$ be a centered normal vector with covariance $2aI_d$.
+Its moment generating function is $e^{a|y|^2}$, whence
+\[
+ \gamma_i=\E\prod_{j=1}^d
+       \left(\frac{\sinh(hZ_j)}{2ah}\right)^{i_j}.
+\]
+Since $M$ is even,
+\[
+ \gamma_\star\ge
+ \E\left|\frac{Z_1}{2a}\right|^M
+ \ge (c\sqrt M)^M
+\]
+for a positive constant $c=c(a)$, by the Gaussian even moment
+formula. For a single coordinate,
+$|\sinh t|\le |t|e^{|t|}$ and Cauchy--Schwarz give
+\begin{align*}
+ \left(\E\left|
+      \frac{\sinh(hZ_j)}{2ah}\right|^M\right)^{1/M}
+ &\le \frac1{2a}(\E|Z_j|^{2M})^{1/(2M)}
+          (\E e^{2Mh|Z_j|})^{1/(2M)}\\
+ &\le C\sqrt M.
+\end{align*}
+Here $\E e^{t|Z_j|}\le2e^{at^2}$ for $t\ge0$, and
+$M^2h^2=O(M)$ in both observation regimes. The moment formula
+and H\"older's inequality for orders at most $M$ now imply
+$|\gamma_i|\le(C\sqrt M)^{|i|}$. Taking $C\ge1$ and $0<c\le1$,
+we obtain for scores
+\[
+ |\theta_i|=\frac{|\gamma_i|}{\gamma_\star}
+ \le\frac{C^{|i|}}{c^M}M^{(|i|-M)/2}
+ \le(C/c)^M=e^{O_a(M)},
+\]
+since $|i|\le m<M$ and $M\ge2$.
+
+For scores the constant $\alpha(P)$ cancels in
+$\Lambda_i-\theta_i\Lambda_\star$.
+In both problems, \eqref{eq:stencil} and \eqref{eq:stencilerror}
+show that the vector
+\[
+ \bigl(\E_PG_i(X)\bigr)_{i\in I}
+\]
+lies, within the given report or ball, in a translate of
+\begin{equation}\label{eq:swept}
+ \prod_{i\in I}[-l_i,l_i]
+       +[-1,1]\,(l_\star\theta_i)_{i\in I}.
+\end{equation}
+The translation is the vector for $P_0$.
+The same scalar $\Lambda_\star(U_P)$ multiplies all the
+$\theta_i$ in the error vector.
+
+Put $v=(l_\star\theta_i)_{i\in I}$. Up to translation,
+\eqref{eq:swept} is the box swept along the segment $[0,2v]$.
+For $v\ne0$, each line parallel to $v$ meeting the box has a
+unique exit point in the direction of $v$. The added region
+is swept out by the outgoing faces, with overlaps of volume
+zero since the sweeps of their common edges have dimension
+at most $p-1$. The face perpendicular to coordinate $i$
+contributes $2|v_i|\prod_{j\ne i}2l_j$, with zero contribution
+when $v_i=0$. Thus the exact zonotope volume of
+\eqref{eq:swept}, also for $v=0$, is
+\[
+ \prod_{i\in I}2l_i
+    \left(1+\sum_{i\in I}
+       \frac{l_\star|\theta_i|}{l_i}\right).
+\]
+Its logarithm is bounded above by
+\begin{equation}\label{eq:smallvolume}
+ -pL+\rho\sum_{i\in I}|i|\log M
+      +O_{d,a}\bigl(pM+M\log M+\log(2p)\bigr).
+\end{equation}
+In particular the highest-degree stencil contributes a single
+segment to the volume bound. Replacing every $l_i$ in the box
+by a fixed constant multiple of $l_i$ preserves
+\eqref{eq:smallvolume}.
+
+\subsection{A quantitative Jacobian bound}
+
+We will use a polynomial map for the image-volume calculation.
+Let $D_0=\lceil C_4 L\rceil$ with a sufficiently large fixed
+constant $C_4$. Replace $G_i$ by its Taylor polynomial
+$\widetilde G_i$ of total degree $D_0$ at the origin.
+
+To justify this replacement, extend the squared norm in the
+exponential algebraically as $\sum_j z_j^2$ for $z\in\C^d$.
+On any fixed complex polydisk of radius $\mathcal R$, the functions
+$G_i$ have modulus at most $e^{O_{d,a,\mathcal R}(M)}$.
+This follows from the bound on $\theta_i$ and
+\[
+ \left|\frac{\sinh(2ahz)}{2ah}\right|
+ \le |z|e^{2ah|z|}.
+\]
+If $B$ bounds $|G_i|$ on the polydisk of radius
+$2\mathcal R$, Cauchy's estimate bounds its Taylor coefficients
+by $|c_\alpha|\le B(2\mathcal R)^{-|\alpha|}$.
+On the polydisk of radius $\mathcal R$ this gives
+\[
+ |\widetilde G_i|\le B\sum_\alpha 2^{-|\alpha|}=2^dB,
+ \qquad
+ |\partial_j\widetilde G_i|\le 2^dB/\mathcal R.
+\]
+The derivative bound follows by summing
+$\alpha_j2^{-|\alpha|}$ over all multi-indices.
+Both bounds are uniform in $D_0$.
+On $C$ the Taylor tails are bounded by a constant times
+\[
+ e^{O_{d,a}(M)}
+ \sum_{k>D_0}\binom{k+d-1}{d-1}4^{-k},
+\]
+using a polydisk of radius two. Since
+$M=O_d(L/\log L)$, we may take $D_0\ge M$ and make this error
+at most $e^{-2L}$ for $L$ sufficiently large.
+For two laws, the error in a difference of expectations is at
+most $2e^{-2L}\le e^{-L}\le l_i$ for $L\ge L_0$.
+It is absorbed by doubling the side lengths of the box in
+\eqref{eq:swept} while keeping the segment unchanged. Hence
+\eqref{eq:smallvolume} also holds for the polynomial means.
+
+Let $\Psi$ map the parameters in $\Omega$ to the $p$ expectations
+of $\widetilde G_i$, $i\in I$. Frozen atoms add a constant vector.
+In a fixed ordering of the parameters,
+\[
+ \det D\Psi=\left(\prod_{j=1}^q\beta_j^d\right)J(x_1,\ldots,x_q).
+\]
+After the position-column factors are removed, the free-weight
+columns are value differences against $x_q$. Thus $J$ is a
+polynomial in the $dq$ position coordinates alone.
+
+The lowest homogeneous part of $G_i$ is $x^i$.
+Indeed $F_i$ starts with that monomial and $F_\star$ starts
+in degree $M>m$. The same is true of $\widetilde G_i$.
+The lowest homogeneous part of $J$ is therefore exactly the
+nonzero integer determinant in Section~3.2.
+It has degree \eqref{eq:homogeneous}, and some coefficient
+of $J$ has magnitude at least one.
+
+\begin{lemma}[Local determinant estimate]\label{lem:local}
+With the choices above,
+\[
+ \int_{C^q}|J(x_1,\ldots,x_q)|\,dx_1\cdots dx_q
+ \ge e^{-O_{d,a}(pM)}.
+\]
+The constants are uniform in the selected monomials and in the
+admissible class parameters.
+\end{lemma}
+
+\begin{proof}
+The approximation degree $D_0$ controls the error on the real
+cube. For coefficient extraction we use a second cutoff based
+on $pM$.
+
+First, if $U$ is a polynomial of total degree at most $S$ in
+$\nu$ variables, every monomial coefficient of $U$ satisfies
+\begin{equation}\label{eq:coeff}
+ |[x^\alpha]U|
+ \le e^{C_5(S+\nu)}
+       \int_{[-1/2,1/2]^\nu}|U(x)|\,dx
+\end{equation}
+for an absolute constant $C_5$.
+Here is a derivation using the rescaled Legendre polynomials
+\[
+ Q_j(t)=\frac1{j!}\frac{d^j}{dt^j}(t^2-1/4)^j.
+\]
+Integration by parts shows orthogonality to polynomials of
+degree below $j$, since the boundary terms vanish. The leading
+coefficient is $\binom{2j}{j}$, and another integration by
+parts gives
+\[
+ \int_{-1/2}^{1/2}Q_j(t)^2\,dt
+ =\binom{2j}{j}\int_{-1/2}^{1/2}(1/4-t^2)^j\,dt
+ =\frac1{2j+1}.
+\]
+For the last equality one may substitute $u=t+1/2$ and integrate
+$u^j(1-u)^j$ by parts. Expanding the defining polynomial shows
+that the sum of the absolute coefficients of $Q_j$ is at most
+\[
+ \sum_{\ell=0}^j
+   \binom j\ell 4^{-(j-\ell)}\binom{2\ell}{j}
+ \le 5^j,
+\]
+where $\binom{2\ell}{j}=0$ if $2\ell<j$.
+This also bounds its supremum on the interval.
+
+Expand $U$ in the orthogonal products
+$\prod_{\ell=1}^\nu Q_{\alpha_\ell}(x_\ell)$ with
+$|\alpha|\le S$. The inverse squared norm of each product is
+at most $3^S$, and its supremum and absolute coefficient sum
+are at most $5^S$. Each expansion coefficient is bounded by
+the inverse squared norm times the supremum times $\norm U_1$.
+There are at most $\binom{S+\nu}{\nu}\le2^{S+\nu}$ products.
+These estimates prove \eqref{eq:coeff}.
+
+Now take $\nu=dq$. On the complex polydisk of radius
+$\mathcal R>2$ in the position variables, the bounds for
+$\widetilde G_i$ and its derivatives give
+\[
+ |J|\le e^{C_{\mathcal R}pM}.
+\]
+The factor $p!$ from determinant expansion is absorbed here
+because $p=O_d(M^d)$.
+Let $J_S$ be the total-degree truncation of $J$ at
+$S=\lceil K_0pM\rceil$ for a constant $K_0\ge1$.
+The distinguished coefficient of magnitude at least one is
+retained, since its degree is
+$\sum_{i\in I}|i|-dq\le pm<pM$.
+Applying \eqref{eq:coeff} gives
+\[
+ \int_{C^q}|J_S|\ge e^{-C_5(S+\nu)}.
+\]
+
+Cauchy's estimate bounds every degree-$j$ coefficient of $J$
+by $e^{C_{\mathcal R}pM}\mathcal R^{-j}$.
+There are at most $2^{\nu+j}$ monomials of that degree, and
+on the real cube $|x^\alpha|\le2^{-j}$ for $|\alpha|=j$.
+It follows that
+\[
+ \sup_{C^q}|J-J_S|
+ \le 2^\nu e^{C_{\mathcal R}pM}
+               \sum_{j>S}\mathcal R^{-j}.
+\]
+The constant $C_5$ in \eqref{eq:coeff} is absolute.
+First fix an absolute radius $\mathcal R$ with
+$\log\mathcal R>2C_5+2$. With this radius fixed, the constant
+$C_{\mathcal R}$ in the complex determinant bound depends
+only on $d,a$. Then choose $K_0$ sufficiently large in terms
+of $C_{\mathcal R}$ and $C_5$, using $\nu\le p$.
+Thus $K_0$ depends only on $d,a$, and the last supremum is at most
+$\tfrac12 e^{-C_5(S+\nu)}$. The real cube has volume one,
+so the triangle inequality gives the claimed integral bound.
+\end{proof}
+
+\subsection{Multiplicity and volume}
+
+The polynomial map $\Psi$ has total degree at most $D_0+1$,
+including the free-weight variables. We show that any fiber
+has at most $(D_0+2)^p$ regular points.
+
+Write the equations of a fiber as $U_j(z)=0$ for $1\le j\le p$
+in the $p$ parameter coordinates $z$. Perturb each equation to
+\[
+ U_j(z)+t z_j^{D_0+2}=0
+\]
+with a common small nonzero real number $t$.
+Any finite collection of distinct regular solutions of the
+original equations persists as distinct real solutions of the
+perturbed equations for sufficiently small $|t|$, by the
+implicit function theorem on disjoint neighborhoods.
+
+Modulo the perturbed equations, a monomial containing a factor
+$z_j^{D_0+2}$ can be replaced by a sum of monomials of strictly
+lower total degree. Repetition leaves only monomials with every
+coordinate exponent below $D_0+2$. Thus the quotient polynomial
+space has dimension at most $(D_0+2)^p$.
+Evaluation on any finite set of distinct perturbed solutions
+is onto the space of functions on that set. For each chosen
+solution, a product of linear polynomials separating it from
+the other solutions gives an interpolating function after
+normalization. Evaluation factors through the quotient, so the
+number of distinct solutions in the finite set is at most
+$(D_0+2)^p$. Persistence proves this bound for every finite
+collection of regular solutions of the original fiber equations.
+It also rules out an infinite set of regular solutions.
+
+The boundary of $\Omega$ has Lebesgue measure zero, and the
+absolute Jacobian determinant vanishes on the singular set.
+Restrict to the open regular subset of the interior of $\Omega$.
+Cover it by countably many inverse-function neighborhoods and
+partition these into disjoint Borel pieces by removing preceding
+neighborhoods. Change of variables on these pieces counts every
+image point at most $(D_0+2)^p$ times. It follows that
+\begin{equation}\label{eq:image}
+ \vol_p(\Psi(\Omega))
+ \ge (D_0+2)^{-p}\int_\Omega|\det D\Psi|.
+\end{equation}
+The image is compact. This argument requires no bound on the
+number of singular points in a fiber.
+
+For prescribed masses, \eqref{eq:groups} gives
+\[
+ \log\prod_{j=1}^q\beta_j^d
+ \ge -\sum_{r\le p}h_r-p\log(2q).
+\]
+For all laws the corresponding factor is $q^{-p}$.
+For free masses the factor is at least $(2q)^{-dq}$
+and the weight box has volume $(2q)^{1-q}$, interpreted as
+one for $q=1$. In these latter two cases $h_r=0$ for $r\le p$.
+Lemma~\ref{lem:local}, \eqref{eq:image} and
+$\log(D_0+2)=O(\log L)$ now give
+\begin{equation}\label{eq:largevolume}
+ \log\vol_p(\Psi(\Omega))
+ \ge -\sum_{r\le p}h_r
+      -O_{d,a}(pM+p\log L).
+\end{equation}
+Here $\log(2q)=O_d(\log L)$ follows from the bound on $b$.
+
+\subsection{Comparison and uniformity}\label{subsec:comparison}
+
+Every report or covering ball under consideration maps into
+a translated swept box with the log-volume bound
+\eqref{eq:smallvolume}, including the Taylor approximation error.
+Those boxes cover $\Psi(\Omega)$. This comparison uses only the
+measurability of the containing boxes, even if the assignments
+to individual reports have no specified regularity.
+By \eqref{eq:largevolume}, the logarithm of the number of reports
+or balls is at least
+\begin{align}
+ &pL-\sum_{r\le p}h_r
+       -\rho\sum_{i\in I}|i|\log M \nonumber\\
+ &\qquad
+ -O_{d,a}\bigl(pM+p\log L+M\log M+\log(2p)\bigr).
+ \label{eq:rawlower}
+\end{align}
+For a code of length $\ell$ the number of reports is at most
+$2^\ell$.
+
+We compare the degree sum in \eqref{eq:rawlower} with the first
+$p$ ranks. By the choice of $m$,
+\[
+ \binom{m+d}{d}-p=O_d(m^{d-1}).
+\]
+Both the selected monomials and the first $p$ indices lie
+among the monomials through degree $m$, so they differ by
+at most $O_d(m^{d-1})$ exchanges. This permits the omission
+of the constant monomial in the derivative construction.
+Replacing $k\log M$ by $k\log(1\vee k)$ costs $O(M)$ per
+index because $k\log(M/k)\le M/e$ for $1\le k\le M$.
+The exchanges cost at most $O_d(m^d\log(2m))$. Consequently
+\[
+ \rho\sum_{i\in I}|i|\log M
+ =\sum_{r\le p}c_r+
+      O_d\bigl(pM+m^d\log(2m)\bigr).
+\]
+
+There are at most $d$ excess ranks between $b+1$ and $p$.
+For prescribed masses these belong to the same last group of
+$d$ coordinates as rank $b$, so $h_r=h_b$ on the excess ranks.
+For all laws and free masses all the $h_r$ in question are zero.
+Since $u_b-h_b>0$, the sum of the negative contributions from
+the excess ranks has magnitude at most $O_d(M\log M)$.
+These estimates and $M\asymp_d m_0$ prove the lower bound
+$A-O_{d,a}(b(m_0+\log L))$.
+
+For equal masses, write $A_w,b_w$ for the quantities using the
+prescribed-mass convention and $A,b$ for the unpenalized
+quantities in the theorem. The sequence
+$-\log R_j=\log(n/(n-j+1))$ is nondecreasing. Its full sum is
+$n\log n-\log n!\le n$, using the integral lower bound for
+$\log n!$. Its average on any prefix is at most its full
+average. Thus for $1\le q\le n$,
+\[
+ \sum_{j=1}^q(-\log R_j)\le q.
+\]
+Only the first $b$ ranks of the unpenalized sum can contribute
+to the difference. Hence
+\[
+ 0\le A-A_w\le d\lceil b/d\rceil=O_d(b),
+ \qquad b_w\le b.
+\]
+The preceding lower and upper estimates therefore hold for
+the equal-mass formula as well.
+
+For each of the four formulas let $b$ henceforth denote the
+number of positive summands in that formula and put
+$m_0=b^{1/d}$. Combining
+\eqref{eq:upper} and \eqref{eq:rawlower}, we have proved the
+following absolute bounds for every quantity $\mathcal C$
+in part~1 of Theorem~\ref{thm:main}, with a common constant
+$C_6=C_6(d,a)$,
+\begin{equation}\label{eq:absolute}
+ \begin{split}
+ A-C_6 b\bigl(b^{1/d}+\log L\bigr)
+ &\le\mathcal C\\
+ &\le A+C_6 b^{1+1/d}.
+ \end{split}
+\end{equation}
+The lower bound allows arbitrary function centers for mean
+covers and arbitrary approximating score decoders.
+
+For the relative error, first observe that $A\ge L$.
+For all sufficiently large $b$ we also have
+\begin{equation}\label{eq:Agrowth}
+ A\ge c_d b m_0\log(2m_0)
+\end{equation}
+for some $c_d>0$. To see this, use $h_r=0$ through the capacity
+for the equal-mass convention. Since $u_b-h_b>0$ and $h_r$
+is nondecreasing, for $r\le\lfloor b/2\rfloor$ we have
+\begin{align*}
+ u_r-h_r&\ge u_r-h_b>u_r-u_b\\
+         &=c_b-c_r\ge c_b-c_{\lfloor b/2\rfloor}.
+\end{align*}
+The degree count yields
+$k_r=(d!r)^{1/d}+O_d(1)$. The difference on the right is
+bounded below by a positive constant times
+$m_0\log(2m_0)$ for large $b$, which proves
+\eqref{eq:Agrowth}.
+
+If $b\le L^{1/3}$, the absolute error in \eqref{eq:absolute}
+is at most
+\[
+ O_{d,a}(L^{2/3}+L^{1/3}\log L)=O_{d,a}(L/\log L).
+\]
+If $b>L^{1/3}$, then
+$\log m_0\ge(\log L)/(3d)$ and
+$\log L=o(m_0)$ uniformly in this range as $L\to\infty$.
+Use \eqref{eq:Agrowth} to bound the relative error by
+$O_{d,a}(1/\log L)$.
+This proves part~1, including the asserted precision for
+equal masses.
+
+We record a consequence for changes of radius. Fix $C>0$
+and take $L$ sufficiently large in terms of $d,C$, so that
+$L-C\log L>0$ and the preceding growth estimate applies
+whenever $b>L^{1/3}$. Keeping the class and $\rho$ fixed,
+for $0\le\Delta\le C\log L$ the positive parts give
+\begin{equation}\label{eq:stability}
+ \begin{split}
+ 0\le A(L,\rho)-A(L-\Delta,\rho)
+ &\le b(L)\Delta\\
+ &=O_{d,C}(A(L,\rho)/\log L).
+ \end{split}
+\end{equation}
+The last estimate follows from the same two ranges of $b$.
+Neither the threshold nor the implied constant here depends on $a$.
+When class parameters depend on the original precision or
+horizon, they remain unchanged throughout this comparison.
+
+\section{Density prediction}
+
+\subsection{Density covers}
+
+Use $\rho=1/2$ and the rounding construction of Section~2.
+For each nonempty report choose a representative law $P_z$
+and write $g=f_{P_z}$. We will bound discrepancies between
+$g$ and every $f=f_P$ assigned to this report.
+
+For a sufficiently small fixed $c>0$, all mixture densities
+dominate
+\[
+ p_0(y)=c e^{-3a|y|^2/2}.
+\]
+Indeed $|y-x|^2\le(3/2)|y|^2+3|x|^2$ and $|x|^2\le d/4$.
+We may take $c=c_a e^{-3ad/4}$.
+For functions on $\R^d$ write
+\[
+ \norm v_{p_0^{-1}}^2=\int_{\R^d}\frac{|v(y)|^2}{p_0(y)}\,dy.
+\]
+The Gaussian moment formula gives
+\begin{align*}
+ \norm{\phi_i}_{p_0^{-1}}^2
+ &=c^{-1}M_i^2
+       \int_{\R^d}e^{-a|y|^2/2}y^{2i}\,dy\\
+ &=c^{-1}(2\pi/a)^{d/2}
+       \prod_{j=1}^d\binom{2i_j}{i_j}\\
+ &\le C_7\,4^{|i|}.
+\end{align*}
+Every mixture density also satisfies
+\[
+ f_P(y)\le c_a e^{-a|y|^2+a\sqrt d\,|y|},
+\]
+so $\norm{f_P}_{p_0^{-1}}$ is uniformly bounded.
+In particular, for any two class densities $f,g$,
+$\int f^2/g\le\norm f_{p_0^{-1}}^2<\infty$, and likewise
+with $f,g$ interchanged. This gives finiteness of both
+directed relative entropies by $\log x\le x-1$.
+
+Within a report the feature coefficients satisfy
+\begin{equation}\label{eq:sameword}
+ |a_i(P)-a_i(P_z)|\le2\eta\epsilon D^{-|i|}.
+\end{equation}
+Expanding the two densities and using the triangle inequality
+in $L^2(dy/p_0)$, we obtain, for $D>2$,
+\begin{align*}
+ \norm{f-g}_{p_0^{-1}}
+ &\le c_a\sum_i |a_i(P)-a_i(P_z)|
+                       \norm{\phi_i}_{p_0^{-1}}\\
+ &\le C_8\eta\epsilon.
+\end{align*}
+The series converges in this norm and agrees pointwise with
+the feature expansion, which converges absolutely by
+Cauchy--Schwarz in $\ell^2$.
+
+Define $\chi^2(f,g)=\int(f-g)^2/g$.
+Both $\chi^2(f,g)$ and $\chi^2(g,f)$ are at most
+$C_8^2\eta^2\epsilon^2$, since the two denominators dominate
+$p_0$. The inequalities
+\begin{align*}
+ D_{\rm KL}(f\Vert g)&\le\chi^2(f,g),\\
+ 2H^2(f,g)&\le\chi^2(f,g),\\
+ 4\TV(f,g)^2&\le\chi^2(f,g)
+\end{align*}
+follow respectively from $\log x\le x-1$, the identity for a
+difference of square roots, and Cauchy--Schwarz.
+The same estimates hold with $f,g$ interchanged.
+Choosing $\eta$ sufficiently small gives all the required
+density covers with the report count of Section~2.
+
+For the lower bound, write $\varphi_a(y)=c_a e^{-a|y|^2}$ and
+denote the kernel means with parameter $a/2$ by $m_P^{(a/2)}$.
+Completing the square gives
+\[
+ f_P*\varphi_a=c_{a/2}m_P^{(a/2)}.
+\]
+For any two laws $P,P'$ it follows that
+\[
+ \norm{m_P^{(a/2)}-m_{P'}^{(a/2)}}_\infty
+ \le\frac{2c_a}{c_{a/2}}\,\TV(f_P,f_{P'}).
+\]
+Thus a total variation cover induces a whole-space uniform
+mean cover at a constant multiple of the radius.
+
+For the other discrepancies put
+$\mathcal A(f,g)=\int\sqrt{fg}$.
+Cauchy--Schwarz applied to the difference and sum of square roots
+gives
+\begin{equation}\label{eq:affinity}
+ \TV(f,g)^2\le1-\mathcal A(f,g)^2
+ \le2H^2(f,g).
+\end{equation}
+The inequality $-\log x\ge2(1-\sqrt x)$ gives
+$2H^2(f,g)\le D_{\rm KL}(f\Vert g)$, also in the reverse
+direction. These comparisons hold for arbitrary probability
+densities with the extended-value conventions of Section~1.1.
+Thus each of the stronger covers induces a total variation
+cover with at most a constant change of radius, even for
+centers outside the class.
+
+From each nonempty total variation ball choose one class
+density it covers. The triangle inequality gives a cover by
+these class densities at twice the total variation radius.
+The convolution bound now gives a whole-space mean cover.
+Apply the mean lower bound at parameter $a/2$ and use
+\eqref{eq:stability}. The upper bounds already use class
+centers. This proves part~2 of Theorem~\ref{thm:main}.
+
+\subsection{A cell predictor}
+
+We call the collection of laws assigned to one report a cell.
+The following lemma gives a prediction rule for a cell of
+densities. The pointwise assumptions allow an arbitrary
+observation sequence.
+
+\begin{lemma}[A cell predictor]\label{lem:predictor}
+Let $\mathcal H$ be a separable real Hilbert space.
+Let $h,\mathcal E,p_0$ be finite real-valued Borel functions on
+$\R^d$ and $Z\colon\R^d\to\mathcal H$ a Borel map.
+Assume $h,\mathcal E$ are integrable, $\int h=1$, and for
+every $y\in\R^d$,
+\[
+ \mathcal E(y)\ge0,\qquad
+ h(y)+\mathcal E(y)\ge p_0(y)>0,\qquad
+ \norm{Z(y)}<\infty.
+\]
+Assume also that
+\[
+ \int\frac{\norm{Z(y)}^2}{p_0(y)}\,dy<\infty,
+ \qquad \int Z(y)\,dy=0.
+\]
+For each candidate density $f$ suppose there exists a single
+vector $v_f\in\mathcal H$ with $\norm{v_f}\le1$ such that
+\begin{equation}\label{eq:cellcondition}
+ f(y)\le h(y)+\mathcal E(y)+\langle v_f,Z(y)\rangle
+ \quad\text{for every }y\in\R^d.
+\end{equation}
+Put
+\[
+ B=h+\mathcal E+\frac{\norm Z^2}{p_0},
+ \qquad D_u=B+\langle u,Z\rangle .
+\]
+There is a sequential predictor $Q_{\rm cell}$, independent
+of $f$, satisfying for every horizon $T$, every candidate $f$
+and every sequence $y^T$,
+\[
+ \log\frac{\prod_{t=1}^T f(y_t)}{Q_{\rm cell}(y^T)}
+ \le\frac13+T\log\int B.
+\]
+\end{lemma}
+
+\begin{proof}
+Since $\mathcal H$ is separable and $Z$ is Borel, $Z$ is
+strongly measurable. The vector integral is well defined as
+a Bochner integral. Indeed $p_0\le h+\mathcal E$ implies
+$\int p_0<\infty$, and
+\[
+ \int\norm Z
+ \le\left(\int\frac{\norm Z^2}{p_0}\right)^{1/2}
+     \left(\int p_0\right)^{1/2}<\infty.
+\]
+In particular $\int\langle u,Z\rangle=0$ for every fixed $u$.
+The function $B$ is integrable with $\int B\ge1$.
+
+For every $\norm u\le1$, completing the square gives the
+pointwise lower bound
+\begin{align*}
+ D_u&\ge p_0+\norm Z^2/p_0-\norm Z\\
+    &=\frac{3p_0}{4}
+        +\frac{(\norm Z-p_0/2)^2}{p_0}
+      \ge\frac{3p_0}{4}.
+\end{align*}
+Thus $D_u/\int B$ is an everywhere positive probability
+density.
+
+Start at $u_1=0$. At time $t$ predict $D_{u_t}/\int B$.
+After observing $y_t$ put
+\[
+ W_t=\frac{Z(y_t)}{D_{u_t}(y_t)},\qquad
+ u_{t+1}=\Pi\bigl(u_t+\tfrac32 W_t\bigr),
+\]
+where $\Pi$ is projection onto the closed unit ball of
+$\mathcal H$. This is a projected gradient step of size $3/2$,
+since the gradient in $u$ of $-\log(D_u(y)/\int B)$ is
+$-Z(y)/D_u(y)$.
+
+Separability gives
+\[
+ \mathcal B(\mathcal H\times\mathcal H)
+ =\mathcal B(\mathcal H)\otimes\mathcal B(\mathcal H).
+\]
+Hence if $u_t$ is Borel in the history, the pair
+$(u_t(y^{t-1}),Z(y_t))$ is jointly Borel and so is its
+inner product. Positivity of $D_{u_t}$ and continuity of
+$\Pi(x)=x/\max(1,\norm x)$ show inductively that the
+conditional densities and updates are Borel and defined for
+every history.
+
+Fix a candidate and abbreviate $v=v_f$, $u=u_t$,
+$W=W_t$. All functions in the next inequalities are evaluated
+at $y_t$. By \eqref{eq:cellcondition} and $\log x\le x-1$,
+\begin{align*}
+ \log(f/D_u)
+ &\le \langle v-u,W\rangle
+           -\frac{D_u}{p_0}\norm W^2\\
+ &\le \langle v-u,W\rangle-\tfrac34\norm W^2.
+\end{align*}
+The inequality also holds when $f(y_t)=0$ with the usual
+extended-value convention. Projection onto the unit ball does
+not increase distance to $v$ because $\norm v\le1$.
+Consequently
+\begin{align*}
+ \norm{v-u_{t+1}}^2
+ &\le\norm{v-u-\tfrac32 W}^2\\
+ &=\norm{v-u}^2-3\langle v-u,W\rangle
+                    +\tfrac94\norm W^2.
+\end{align*}
+Combining the two inequalities gives
+\[
+ \log\frac{f(y_t)}{D_{u_t}(y_t)}
+ \le\frac{\norm{v-u_t}^2-\norm{v-u_{t+1}}^2}{3}.
+\]
+The same vector $v$ is used at every time. Summation telescopes,
+and $\norm{v-u_1}^2\le1$. The $T$ normalizations add
+$T\log\int B$, proving the result.
+\end{proof}
+
+\subsection{Prediction on the whole space}
+
+Take $\epsilon=T^{-1/2}$, and use the cells from the density
+cover. Fix a cell $z$ with representative $g=f_{P_z}$.
+In Lemma~\ref{lem:predictor} use $\mathcal H=\ell^2$,
+$h=g$, $\mathcal E=0$, and the common lower envelope $p_0$
+of Section~4.1.
+
+Fix $\lambda=5/2$, so $2<\lambda<D$, and choose a sufficiently
+large constant $C_9=C_9(d,a)$. For each multi-index $i$ of
+degree $k$ put
+\begin{align}
+ Z_i(y)&=c_a C_9\epsilon\lambda^{-k}
+       \left(\phi_i(y)-g(y)\int_{\R^d}\phi_i(t)\,dt\right),
+       \label{eq:features}\\
+ v_i(P)&=\frac{\lambda^k
+       (a_i(P)-a_i(P_z))}{C_9\epsilon}.
+       \label{eq:comparator}
+\end{align}
+For all laws in the cell, \eqref{eq:sameword} implies
+\[
+ \sum_i v_i(P)^2
+ \le\frac{4\eta^2}{C_9^2}
+    \sum_{k\ge0}\binom{k+d-1}{d-1}(\lambda/D)^{2k}
+ \le1.
+\]
+The comparator vector is fixed by $P$ and its cell.
+
+Cauchy--Schwarz in the weighted norm gives
+\[
+ \int|\phi_i|
+ \le\left(\int p_0\right)^{1/2}
+       \norm{\phi_i}_{p_0^{-1}}
+ \le C_{10}2^k.
+\]
+The unit feature norm and the summability of
+$\lambda^{-2k}(\int\phi_i)^2$ over all indices imply
+$\norm{Z(y)}_{\ell^2}<\infty$ at every $y$.
+The coordinate functions are Borel, and hence their
+$\ell^2$-valued map is Borel by finite truncation.
+Since $\norm g_{p_0^{-1}}$ is uniformly bounded,
+\begin{align*}
+ \int\frac{\norm Z^2}{p_0}
+ &=\sum_i\norm{Z_i}_{p_0^{-1}}^2\\
+ &\le C_{11}\epsilon^2
+  \sum_{k\ge0}\binom{k+d-1}{d-1}(2/\lambda)^{2k}
+ =O_{d,a}(\epsilon^2).
+\end{align*}
+All coordinate integrals of $Z$ vanish. The integrability
+argument in Lemma~\ref{lem:predictor} then gives $\int Z=0$
+as a vector identity.
+
+The density expansion gives at every $y$
+\[
+ f_P(y)-g(y)
+   =c_a\sum_i(a_i(P)-a_i(P_z))\phi_i(y).
+\]
+By \eqref{eq:sameword} and the preceding $L^1$ estimate,
+\[
+ \sum_i |a_i(P)-a_i(P_z)|\int|\phi_i|
+ \le 2\eta\epsilon C_{10}\sum_i(2/D)^{|i|}<\infty,
+\]
+since $D>2$. Term-by-term integration is therefore valid,
+and the series for $f_P-g$ has integral zero. Thus centering
+the features as in \eqref{eq:features} leaves
+\[
+ \langle v(P),Z(y)\rangle=f_P(y)-g(y)
+ \quad\text{for every }y.
+\]
+This verifies \eqref{eq:cellcondition} with equality.
+Every cell therefore has a predictor with regret at most
+\[
+ \frac13+T\log(1+O_{d,a}(\epsilon^2))=O_{d,a}(1)
+\]
+against every density in that cell and for every sequence.
+
+Let $N_{\rm word}$ be the number of nonempty cells. Mix their
+joint predictors with initial weights $1/N_{\rm word}$.
+Equivalently, at each time take a mixture of the conditional
+predictions with weights proportional to the preceding joint
+likelihoods of the cells. These weights are defined for every
+history, since each cell predicts positive densities everywhere.
+The resulting joint density $Q$ satisfies
+\[
+ Q(y^T)\ge N_{\rm word}^{-1}Q_{{\rm cell},z}(y^T)
+\]
+for every cell $z$. Combining the cell bound with
+\eqref{eq:upper} and Section~\ref{subsec:comparison} proves
+\begin{equation}\label{eq:regretupper}
+ \mathcal R_T\le A+O_{d,a}(A/\log L).
+\end{equation}
+This also bounds $\mathcal D_T$ from above by taking expectations.
+For expected loss alone, a mixture of the product densities
+of centers of a directed relative entropy cover gives the
+alternative bound $\log N+T\epsilon^2$, where each candidate
+has $D_{\rm KL}(f\Vert g)\le\epsilon^2$ for a center $g$.
+
+\subsection{Matching information bound}
+
+Fix the class at horizon $T$ and let
+\[
+ \xi=T^{-1/2}(\log T)^{d+2}.
+\]
+Choose a maximal collection $f_1,\ldots,f_{\mathcal M}$ in
+the class with pairwise total variation distances greater
+than $\xi$. A finite maximal collection exists by the finite
+cover at radius $\xi/3$. Maximality gives a cover at radius
+$\xi$, and any ball of radius $\xi/3$ contains at most one
+member. Hence
+\[
+ N_{\TV}(\xi)\le\mathcal M\le N_{\TV}(\xi/3).
+\]
+For sufficiently large $T$ both radii have logarithmic precision
+between $L-O_d(\log L)$ and $L$.
+Part~2 and \eqref{eq:stability}, applied without changing the
+current class, give
+\begin{equation}\label{eq:packsize}
+ \log\mathcal M=A+O_{d,a}(A/\log L).
+\end{equation}
+
+By \eqref{eq:affinity}, whenever $\TV(f,g)\ge\xi$ one has
+\[
+ \int\sqrt{fg}\le1-\xi^2/2.
+\]
+Write $p_j=f_j^{\otimes T}$. The affinity of two product
+densities factors, so for $j\ne k$,
+\[
+ \int\sqrt{p_jp_k}
+ \le (1-\xi^2/2)^T\le e^{-T\xi^2/2}.
+\]
+For any joint probability density $Q$, apply Jensen's inequality
+to the uniform index and its observation, using the random
+variable $\sqrt{Q/p_j}$ under $p_j$. Then use Cauchy--Schwarz
+against $\sqrt Q$ to obtain
+\begin{align*}
+ \frac1{\mathcal M}\sum_{j=1}^{\mathcal M}
+       D_{\rm KL}(p_j\Vert Q)
+ &\ge-2\log\left(
+       \frac1{\mathcal M}\sum_j\int\sqrt{p_jQ}\right)\\
+ &\ge-\log\int
+       \left(\frac1{\mathcal M}\sum_j\sqrt{p_j}\right)^2\\
+ &\ge\log\mathcal M
+    -\log\bigl(1+(\mathcal M-1)e^{-T\xi^2/2}\bigr).
+\end{align*}
+The inequalities remain valid when a relative entropy is infinite.
+
+Uniformly over the classes, $A\le Lb=O_d(L^{d+1})$.
+By \eqref{eq:packsize} and
+$T\xi^2=(\log T)^{2d+4}$, the last logarithmic correction is
+$o(1)$. The supremum of the expected loss is at least this
+average for each $Q$, and the individual-sequence supremum
+dominates the expected loss. Taking infima gives
+\[
+ \mathcal R_T\ge\mathcal D_T
+       \ge A-O_{d,a}(A/\log L).
+\]
+Together with \eqref{eq:regretupper} this proves part~3
+and completes the proof of Theorem~\ref{thm:main}.
+
+\appendix
+\section{Constants and implementation limits}
+
+\subsection{A small tail with many active coordinates}
+
+In dimension one let $N$ tend to infinity and put
+\[
+ L=N^2\log N,\qquad
+ \tau_N=e^{-L+2N\log N}.
+\]
+Use a mass $1-\tau_N$ and $N$ copies of $\tau_N/N$.
+For large $N$ they are in the required order.
+The first summand of $A$ is $L$. At rank $j+1$ for
+$1\le j\le N$, the degree is $j$ and the remaining mass is
+$\tau_N(N-j+1)/N$. Each corresponding margin is
+\[
+ 2N\log N-\rho j\log j+\log((N-j+1)/N)>0
+\]
+for large $N$. Thus every coordinate is active and
+\begin{align*}
+ A
+ &=3L-\rho\sum_{j=1}^N j\log j
+           +\log(N!)-N\log N\\
+ &=(3-\rho/2)L+O(N^2),
+\end{align*}
+where the second line follows by integral comparison.
+Here $b=N+1$. An absolute error of order $bL/\log L$
+would exceed the leading term. The local degree scale in
+Lemma~\ref{lem:local} keeps the determinant error small in
+this regime.
+
+\subsection{All laws}
+
+For the full class let $\sigma>1$ be the solution of
+\[
+ \sigma\log\sigma=L/\rho.
+\]
+Each multi-index of degree $k\le\sigma$ contributes
+\[
+ \rho\int_{1\vee k}^{\sigma}(1+\log x)\,dx.
+\]
+Summing over all such multi-indices yields
+\begin{align*}
+ A
+ &=\rho\int_1^\sigma
+     \binom{\lfloor x\rfloor+d}{d}(1+\log x)\,dx\\
+ &=\frac{\rho}{d!}\int_1^\sigma x^d(1+\log x)\,dx
+      +O_d\bigl(\sigma^d(1+\log\sigma)\bigr)\\
+ &=\frac{L\sigma^d}{(d+1)!}+O_d(\sigma^{d+1}).
+\end{align*}
+The degree count used here is
+$\binom{\lfloor x\rfloor+d}{d}
+=x^d/d!+O_d((1+x)^{d-1})$.
+Solving the defining equation for $\sigma$ to the needed
+precision gives
+\[
+ \sigma=\frac{L}{\rho\log L}
+  \left(1+\frac{\log\log L}{\log L}
+             +O\left(\frac1{\log L}\right)\right).
+\]
+For example, taking logarithms first gives
+$\log\sigma=\log L-\log\rho-\log\log\sigma$.
+Substitution of $\log\sigma=\log L+O(\log\log L)$
+in this identity and then in $\sigma=L/(\rho\log\sigma)$
+gives the displayed expansion.
+
+The relative size of the integral remainder is $O_d(1/\log L)$.
+The error in Theorem~\ref{thm:main} has the same order.
+Consequently every corresponding full-class quantity satisfies
+\[
+ \mathcal C=
+ \frac{L}{(d+1)!}\left(\frac{L}{\rho\log L}\right)^d
+ \left(1+d\,\frac{\log\log L}{\log L}
+             +O_{d,a}\left(\frac1{\log L}\right)\right).
+\]
+In particular the leading full-class value for each sequential
+criterion is
+\[
+ \frac{(\log T)^{d+1}}
+        {2(d+1)!(\log\log T)^d}.
+\]
+Replacing $\log L=\log\log T-\log 2$ by $\log\log T$ in the
+leading factor changes it by a relative
+$O_d(1/\log\log T)=O_d(1/\log L)$.
+The leading-order display omits the larger relative correction
+$d\,\log\log\log T/\log\log T$.
+
+There is a related spectral interpretation of the change in
+degree cost. Consider the integral operator from $L^2(C)$ to
+$L^2(\R^d)$ with kernel $K(x,y)$. Its adjoint composed with
+the operator has kernel
+\begin{align*}
+ \int_{\R^d} K(x,y)K(x',y)\,dy
+ &=\left(\frac{\pi}{2a}\right)^{d/2}
+       e^{-a|x-x'|^2/2}.
+\end{align*}
+Taking square roots of the eigenvalues of this composition
+gives the singular values of the original operator and halves
+the logarithmic decay rate.
+
+Karol' and Nazarov \cite[arXiv, Theorem~3.2]{kn} give
+tensor-product spectral counts under slowly varying counting
+asymptotics. For $q=2$ in their notation, the coefficient in
+their Gaussian $L^2$ small-ball asymptotic
+\cite[arXiv, Proposition~4.2(5), equation~(20)]{kn}
+is $2^d/(d+1)!$. This agrees numerically with the coefficient
+of $L^{d+1}/(\log L)^d$ above for $\rho=1/2$.
+The small-ball probability and the covering numbers considered
+here concern different sets and measures.
+
+For Hilbert ellipsoids, Allard \cite[Theorem~2]{allard}
+obtains sharp entropy estimates through the type-1 integral
+under the regularity condition (RC).
+Allard and B\"olcskei
+\cite[arXiv v2, Corollary~8, Theorem~18 and Corollary~19]{ab}
+give an iterated-logarithm correction for ellipsoids with
+$t\log t$-type logarithmic axis decay, Lambert-$W$ bounds
+and a corresponding expansion for entire functions.
+For probability mixtures, positivity and any restrictions on
+the number of atoms and their masses constrain the attainable
+coefficients. The full-class expansion above follows directly
+from the degree count in our entropy formula.
+
+\subsection{Finite-dimensional prediction}
+
+A finite vector for each cell suffices for the sequential upper
+bound. We give the details in the whole-space setting with
+$\epsilon=T^{-1/2}$.
+
+Use the fixed normalized Gaussian $\varphi_a(y)=c_a e^{-a|y|^2}$
+for centering, and put
+\[
+ \psi_i(y)=\phi_i(y)-\varphi_a(y)\int\phi_i(t)\,dt.
+\]
+The expansion of a mixture density can be written as
+\begin{equation}\label{eq:centeredfull}
+ f_P=\varphi_a+c_a\sum_i a_i(P)\psi_i.
+\end{equation}
+The identity follows by integration of the original expansion.
+Absolute integrability of the sum follows from the factorial
+bound on $M_i$, $|a_i(P)|\le M_i$ and the $L^1$ feature
+estimate of Section~4.3.
+
+Take
+\[
+ K_T=\left\lceil C_{12}\frac{\log T}{\log\log T}\right\rceil
+\]
+for sufficiently large $T$ and a fixed constant $C_{12}>2$.
+For a cell with representative $P_z$ put
+\begin{align*}
+ h_z(y)&=\varphi_a(y)+
+      c_a\sum_{|i|\le K_T}a_i(P_z)\psi_i(y),\\
+ Z_i(y)&=c_a C_9\epsilon\lambda^{-|i|}\psi_i(y),
+                  \qquad |i|\le K_T.
+\end{align*}
+Use the corresponding truncation of \eqref{eq:comparator}.
+This vector still has norm at most one. The function $h_z$
+integrates to one and each retained $Z_i$ has integral zero.
+
+We construct a common pointwise envelope for the omitted
+centered terms. By the multinomial formula and boundedness
+of the mixing support, for $k\ge1$,
+\begin{align*}
+ c_a\sum_{|i|=k}|a_i(P)\phi_i(y)|
+ &\le c_a e^{-a|y|^2}
+          \frac{(C_{13}|y|)^k}{k!}\\
+ &\le C_{14}e^{-a|y|^2/2}
+               (C_{14}/\sqrt k)^k .
+\end{align*}
+For the first bound, expand
+$(2a\sum_j|X_jy_j|)^k/k!$.
+This controls the degree-$k$ sum inside the expectation.
+For the second, maximize $r^k e^{-ar^2/2}$ over $r\ge0$
+and use $k!\ge(k/e)^k$.
+Integration bounds the absolute coefficients of the centering
+correction by the same degree factor, up to a fixed constant.
+It follows that the omitted part of \eqref{eq:centeredfull}
+has absolute value bounded at every $y$ by
+\[
+ C_{15}e^{-a|y|^2/2}
+       \sum_{k>K_T}(C_{15}/\sqrt k)^k.
+\]
+For large $T$ let $\zeta_T=C_{15}/\sqrt{K_T+1}<1$ and use
+the finite expression
+\[
+ \mathcal E_T(y)=C_{15}e^{-a|y|^2/2}
+                 \frac{\zeta_T^{K_T+1}}{1-\zeta_T}.
+\]
+This dominates the preceding series. Since
+\[
+ (K_T+1)\log\zeta_T
+ =-(C_{12}/2+o(1))\log T,
+\]
+our choice $C_{12}>2$ ensures, for all sufficiently large $T$,
+$\int\mathcal E_T\le1/T$.
+
+We have $h_z+\mathcal E_T\ge f_{P_z}\ge p_0$ everywhere.
+For each $P$ in the cell, using $v(P)$ for the truncated
+comparator vector, the terms containing $a_i(P_z)$ cancel:
+\[
+ h_z(y)+\langle v(P),Z(y)\rangle
+ =\varphi_a(y)+c_a\sum_{|i|\le K_T}a_i(P)\psi_i(y).
+\]
+The difference between $f_P$ and this expression is precisely
+the omitted centered tail for $P$. Thus one copy of
+$\mathcal E_T$ suffices in \eqref{eq:cellcondition}, and all
+the conditions of Lemma~\ref{lem:predictor} hold.
+The same weighted feature
+estimate as before gives
+$\int\norm Z^2/p_0=O_{d,a}(\epsilon^2)$.
+The normalizing constant
+\[
+ \int B_z=1+\int\mathcal E_T+
+                   \int\frac{\norm Z^2}{p_0}
+\]
+is common to all cells because the centering Gaussian,
+the truncated feature vector and the tail bound are common.
+The per-cell regret remains $O_{d,a}(1)$.
+
+The number of retained coordinates is
+$\binom{K_T+d}{d}=O_d(K_T^d)$. In an exact real-arithmetic
+model the representative coefficients and current projection
+state therefore take $O_d(K_T^d)$ real numbers per cell,
+together with its scalar mixture weight. For the direct mixture
+this gives a total of $O_d(N_{\rm word}K_T^d)$ real numbers
+for the cell coefficients, states and weights. The description
+assumes that the necessary constants, including the common
+normalization, are available and that the required elementary
+functions can be evaluated.
+
+The step selection in Section~2 is an existence argument.
+Choosing representatives and enumerating the nonempty cells
+are additional tasks. For the direct mixture implementation,
+the number of simultaneous cells satisfies
+\[
+ N_{\rm word}=\exp\bigl((1+O_{d,a}(1/\log L))A\bigr).
+\]
+The upper estimate follows from the count, and the lower
+estimate follows because the cells give a mean cover.
+For the full class this is super-polynomial in $T$.
+The per-cell storage bound gives no bound on the bit precision,
+search cost, numerical integration cost or total running time
+needed for implementation.
+
+\subsection{A finite comparison}
+
+We compare analytical guarantees for a single normal density
+of variance one and mean $\theta\in[0,1]$. This is a translate
+of the one-dimensional single-atom setting.
+Write $p_\theta(y^T)$ for the joint density, $\bar y$ for the
+sample mean and $\widehat\theta=\min(1,\max(0,\bar y))$ for
+the likelihood maximizer. The comparator is
+$p_{\widehat\theta}(y^T)$.
+
+\paragraph{Uniform grid mixture.}
+Let $J_T=\lceil\sqrt T/2\rceil$ and use a uniform joint mixture
+over the $J_T+1$ grid points $j/J_T$, $0\le j\le J_T$.
+The identity
+\[
+ \sum_{t=1}^T(y_t-\theta)^2
+ =\sum_{t=1}^T(y_t-\bar y)^2+T(\bar y-\theta)^2
+\]
+shows that the regret of this mixture is exactly
+\begin{align*}
+ &\log(J_T+1)\\
+ &\quad-\log\sum_{j=0}^{J_T}
+  \exp\left\{-\frac T2
+  \left[(\bar y-j/J_T)^2-(\bar y-\widehat\theta)^2\right]\right\}.
+\end{align*}
+If $\bar y\in[0,1]$, rounding to a nearest grid point has
+distance at most $1/(2J_T)$. If $\bar y$ is outside the interval,
+the maximizing endpoint is already on the grid.
+Retaining a single nearest term gives the uniform guarantee
+\[
+ \log(J_T+1)+\frac{T}{8J_T^2}.
+\]
+At any interior grid midpoint $\bar y=(j+1/2)/J_T$, the two
+nearest components have the same likelihood. The nearest
+component's excess loss is exactly $T/(8J_T^2)$, and retaining
+both terms gives the improved mixture bound
+\[
+ \log(J_T+1)+\frac{T}{8J_T^2}-\log 2.
+\]
+The full mixture can gain further from the other terms.
+Thus the single-component rounding penalty alone does not
+determine the mixture regret at a midpoint.
+
+\paragraph{Normalized maximum likelihood.}
+Shtarkov \cite{sht} gives the discrete normalization.
+In the density formulation of Cesa-Bianchi and Lugosi
+\cite[Proposition~1]{cl}, normalized maximum likelihood
+is proportional to
+$p^*(y^T)=\sup_{\theta\in[0,1]}p_\theta(y^T)$.
+In orthogonal coordinates, the component of $y^T$ along the
+unit constant vector is $s=\sqrt T\,\bar y$.
+The other $T-1$ coordinates have a common standard normal
+density. Maximization in the constant direction gives
+\[
+ (2\pi)^{-1/2}
+      \exp\bigl(-\operatorname{dist}(s,[0,\sqrt T])^2/2\bigr).
+\]
+Its integral is the sum of a flat part of length $\sqrt T$
+times $(2\pi)^{-1/2}$ and two half-normal tails.
+Consequently
+\[
+ \int p^*=1+\sqrt{T/(2\pi)}.
+\]
+The normalized density has positive finite prefix marginals
+everywhere and hence a sequential factorization by their
+ratios. Finiteness follows, for instance, by bounding $p^*$
+by the product of the one-observation pointwise maxima, which
+are integrable. Its regret is the constant
+$\log(1+\sqrt{T/(2\pi)})$.
+Any joint predictor with uniform regret at most $b_0$ must
+satisfy $Q\ge e^{-b_0}p^*$ pointwise. Integration proves the
+matching minimax lower bound.
+
+\paragraph{A projection certificate.}
+For comparison, partition the parameter interval into
+$m_T=\lceil\sqrt T\rceil$ equal cells and mix their predictors
+uniformly. The bound in Lemma~\ref{lem:predictor} then contains
+$\log m_T+1/3$ before the nonnegative normalization cost.
+We give an explicit finite-feature certificate at $T=512$.
+
+For a cell midpoint $c$ put $x=y-c$ and
+$r_0=1/(2m_T)$. Let $g_c$ be the normal density with mean $c$
+and variance one, and let $g_{c,2}$ have mean $c$ and variance
+two. Write $\mu_k$ for the $k$th standard normal moment.
+For a shift $t$ with $|t|\le r_0$, the likelihood ratio is
+$e^{tx-t^2/2}$. Centering its exponential series gives
+\[
+ \frac{g_{c+t}(y)}{g_c(y)}
+ =1+e^{-t^2/2}\sum_{k\ge1}\frac{t^k}{k!}(x^k-\mu_k).
+\]
+Indeed $\sum_{k\ge0}\mu_k t^k/k!=e^{t^2/2}$,
+with absolute convergence.
+
+Put
+\[
+ \Delta_0^2=e^{2r_0^2}-e^{-r_0^2},\qquad
+ s_k=\frac{\Delta_0}{\sqrt{3^k k!}}.
+\]
+Use $h=p_0=g_c$ and the three features
+\[
+ Z_k(y)=g_c(y)s_k(x^k-\mu_k),\qquad 1\le k\le3.
+\]
+The corresponding coefficient at index $k$ is
+\[
+ v_k(t)=e^{-t^2/2}\frac{t^k\sqrt{3^k/k!}}{\Delta_0}.
+\]
+Even the full coefficient sequence satisfies
+\[
+ \sum_{k\ge1}v_k(t)^2
+ =\frac{e^{2t^2}-e^{-t^2}}{\Delta_0^2}\le1.
+\]
+Each of the three retained features has integral zero.
+
+For a pointwise tail bound, note that
+$g_c(y)/g_{c,2}(y)=\sqrt2 e^{-x^2/4}$ and
+\[
+ \sup_x |x|^k e^{-x^2/4}=(2k/e)^{k/2}.
+\]
+The uncentered degree-$k$ term in the density expansion,
+divided by $g_{c,2}(y)$, has magnitude at most
+$\sqrt2(r_0\sqrt{2e/k})^k$ by $k!\ge(k/e)^k$.
+For even $k$ the centering correction satisfies
+\[
+ \frac{\mu_k}{k!}=
+       \frac1{2^{k/2}(k/2)!}\le(e/k)^{k/2},
+\]
+and for odd $k$ it vanishes. For $k\ge4$, both terms are
+therefore bounded by $\sqrt2 z_0^k$ times $g_{c,2}(y)$, where
+\[
+ z_0=r_0\sqrt{2e/4}.
+\]
+At $T=512$ we have $m_T=23$ and $z_0<1$.
+An admissible envelope in Lemma~\ref{lem:predictor} is
+\[
+ \mathcal E(y)=b_1 g_{c,2}(y),\qquad
+ b_1=\frac{2\sqrt2\,z_0^4}{1-z_0}.
+\]
+In particular $h+\mathcal E\ge p_0$.
+The normalization is independent of the cell midpoint and equals
+\begin{align*}
+ \int B
+ &=1+b_1+\sum_{k=1}^3s_k^2(\mu_{2k}-\mu_k^2)\\
+ &=1+b_1+\frac{29}{54}\Delta_0^2,
+\end{align*}
+using the variances $1,2,15$ of the first three powers of a
+standard normal variable. This proves the finite projection
+certificate with the actual denominator $D_u$ in the update of
+Lemma~\ref{lem:predictor}.
+
+At $T=512$ the three guarantees in nats are consequently
+\begin{align*}
+ \text{grid mixture}\quad&
+       \log 13+4/9 \simeq 3.0094,\\
+ \text{normalized maximum likelihood}\quad&
+       \log(1+16/\sqrt\pi)\simeq 2.3053,\\
+ \text{three-feature projection mixture}\quad&
+       \log 23+1/3\\
+ &\quad+512\log\left(1+b_1+\tfrac{29}{54}\Delta_0^2\right)
+       \simeq 3.8592 .
+\end{align*}
+For the grid with $J_T=12$, a constant sequence at $1/24$
+is an example of the midpoint calculation above.
+The grid and projection figures are upper bounds.
+The normalized maximum likelihood figure is the exact minimax
+regret for this single-mean problem. The ordering of upper bounds
+does not establish an ordering of realized losses.
+
+\section*{Research disclosure}
+The author directed the research and selected its scope. AI agents
+developed the arguments, surveyed earlier work, prepared the computational
+checks and wrote the manuscript. Separate AI runs critically examined
+drafts. No independent human proof audit or external peer review is
+claimed. Priority remains unconfirmed. Finite checks cannot certify
+the general proofs. 
+
+\begin{thebibliography}{99}
+
+\bibitem{mwy}
+Yun Ma, Yihong Wu and Pengkun Yang.
+On the best approximation by finite Gaussian mixtures.
+\emph{IEEE Transactions on Information Theory}
+\textbf{71}(7) (2025), 5469--5492.
+\href{https://doi.org/10.1109/TIT.2025.3558841}
+     {doi:10.1109/TIT.2025.3558841}.
+The cited proposition and lemma numbers refer to
+\href{https://arxiv.org/abs/2404.08913v2}{arXiv:2404.08913v2}.
+
+\bibitem{jiang}
+Hansheng Jiang.
+Polylogarithmic Sparsity of Randomly Reweighted NPMLEs for
+Gaussian Mixtures.
+\href{https://arxiv.org/abs/2610.01088v1}{arXiv:2610.01088v1}
+(2026).
+
+\bibitem{doss}
+Natalie Doss, Yihong Wu, Pengkun Yang and Harrison H. Zhou.
+Optimal estimation of high-dimensional Gaussian location mixtures.
+\emph{Annals of Statistics} \textbf{51}(1) (2023), 62--95.
+\href{https://doi.org/10.1214/22-AOS2207}{doi:10.1214/22-AOS2207}.
+The cited numbering refers to the journal version.
+The preprint is titled
+\emph{Optimal estimation of high-dimensional location Gaussian
+mixtures},
+\href{https://arxiv.org/abs/2002.05818}{arXiv:2002.05818}.
+
+\bibitem{hm}
+Shayan Hundrieser and Tudor Manole.
+Minimax Optimality of the NPMLE for Gaussian Mixtures in
+Hellinger Distance.
+\href{https://arxiv.org/abs/2610.30109v1}{arXiv:2610.30109v1}
+(2026).
+
+\bibitem{wl}
+Xingzhou Wang and Zheng Li.
+Sharp Hellinger Risk of the Multivariate Gaussian NPMLE.
+\href{https://arxiv.org/abs/2611.31728v1}{arXiv:2611.31728v1}
+(2026).
+
+\bibitem{jpw}
+Zeyu Jia, Yury Polyanskiy and Yihong Wu.
+Entropic characterization of optimal rates for learning
+Gaussian mixtures.
+\emph{Proceedings of the Conference on Learning Theory},
+PMLR \textbf{195} (2023), 4296--4335.
+\href{https://proceedings.mlr.press/v195/jia23a.html}{Article jia23a}.
+
+\bibitem{lm}
+Jeonghwan Lee and Cong Ma.
+Dimension-free comparison inequalities between $f$-divergences
+for Gaussian location mixtures.
+\href{https://arxiv.org/abs/2610.25070v1}{arXiv:2610.25070v1}
+(2026).
+
+\bibitem{jg}
+Joonhyuk Jung and Chao Gao.
+Sharp Inequalities between Total Variation and Hellinger
+Distances for Gaussian Mixtures.
+\emph{Proceedings of the International Conference on Machine
+Learning}, PMLR \textbf{306} (2026), 54901--54927.
+\href{https://proceedings.mlr.press/v306/jung26b.html}
+     {Article jung26b}.
+The cited theorem and corollary numbers refer to
+\href{https://arxiv.org/abs/2602.03202v3}{arXiv:2602.03202v3}.
+
+\bibitem{sz}
+Ingo Steinwart and Johanna F. Ziegel.
+Strictly proper kernel scores and characteristic kernels on
+compact spaces.
+\emph{Applied and Computational Harmonic Analysis}
+\textbf{51} (2021), 510--542.
+The cited numbering refers to
+\href{https://arxiv.org/abs/1712.05279}{arXiv:1712.05279}.
+
+\bibitem{fk}
+Rafael M. Frongillo and Ian A. Kash.
+General Truthfulness Characterizations Via Convex Analysis.
+\emph{Games and Economic Behavior}
+\textbf{130} (2021), 636--662.
+The cited theorem number refers to
+\href{https://arxiv.org/abs/1211.3043v4}{arXiv:1211.3043v4}
+(2019).
+
+\bibitem{ds}
+Philipp J. di Dio and Konrad Schm\"udgen.
+The multidimensional truncated Moment Problem:
+Carath\'eodory Numbers.
+\emph{Journal of Mathematical Analysis and Applications}
+\textbf{461} (2018), 1606--1638.
+\href{https://doi.org/10.1016/j.jmaa.2017.12.021}
+     {doi:10.1016/j.jmaa.2017.12.021}.
+The cited numbering refers to
+\href{https://arxiv.org/abs/1703.01494v2}{arXiv:1703.01494v2}.
+
+\bibitem{bo}
+Maria Chiara Brambilla and Giorgio Ottaviani.
+On the Alexander-Hirschowitz Theorem.
+\emph{Journal of Pure and Applied Algebra}
+\textbf{212}(5) (2008), 1229--1251.
+The cited theorem number refers to
+\href{https://arxiv.org/abs/math/0701409}{arXiv:math/0701409}.
+
+\bibitem{ho}
+David Haussler and Manfred Opper.
+Mutual information, metric entropy and cumulative relative
+entropy risk.
+\emph{Annals of Statistics} \textbf{25}(6) (1997), 2451--2492.
+\href{https://doi.org/10.1214/aos/1030741081}
+     {doi:10.1214/aos/1030741081}.
+
+\bibitem{cl}
+Nicol\`o Cesa-Bianchi and G\'abor Lugosi.
+Worst-Case Bounds for the Logarithmic Loss of Predictors.
+\emph{Machine Learning} \textbf{43}(3) (2001), 247--264.
+\href{https://doi.org/10.1023/A:1010848128995}
+     {doi:10.1023/A:1010848128995}.
+
+\bibitem{gm}
+Peter D. Gr\"unwald and Nishant A. Mehta.
+A tight excess risk bound via a unified
+PAC-Bayesian--Rademacher--Shtarkov--MDL complexity.
+\emph{Proceedings of the International Conference on
+Algorithmic Learning Theory},
+PMLR \textbf{98} (2019), 433--465.
+\href{https://proceedings.mlr.press/v98/grunwald19a.html}
+     {Article grunwald19a}.
+
+\bibitem{kn}
+Andrei I. Karol' and Alexander I. Nazarov.
+Small Ball Probabilities for Smooth Gaussian fields and
+Tensor Products of Compact Operators.
+\emph{Mathematische Nachrichten}
+\textbf{287}(5--6) (2014), 595--609.
+\href{https://doi.org/10.1002/mana.201100010}
+     {doi:10.1002/mana.201100010}.
+The cited numbering refers to
+\href{https://arxiv.org/abs/1009.4412}{arXiv:1009.4412}.
+
+\bibitem{allard}
+Thomas Allard.
+Metric Entropy and Minimax Risk of Ellipsoids with an
+Application to Pinsker's Theorem.
+\href{https://arxiv.org/abs/2510.22441v1}{arXiv:2510.22441v1}
+(2025).
+
+\bibitem{ab}
+Thomas Allard and Helmut B\"olcskei.
+Metric Entropy of Analytic Function Classes via Ellipsoidal
+Methods.
+\href{https://arxiv.org/abs/2405.11066v2}{arXiv:2405.11066v2}
+(2026).
+
+\bibitem{sht}
+Yu.~M. Shtarkov.
+Universal Sequential Coding of Single Messages.
+\emph{Problems of Information Transmission}
+\textbf{23}(3) (1987), 175--186.
+\href{https://www.mathnet.ru/eng/ppi811}{Journal record}.
+
+\end{thebibliography}
+\end{document}
