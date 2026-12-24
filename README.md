@@ -8,6 +8,8 @@ The masses of atoms are fixed and their locations are unknown. The remaining mas
 
 **Research status.** AI systems did most of the proof development, testing and writing. Independent human verification is pending. This work has not received human peer review. Priority remains unresolved. [Contributions and review](AI.md)
 
+[Code: MIT](LICENSE) · [Paper and documentation: CC BY 4.0](LICENSE-docs) · [License scope](LICENSING.md)
+
 ## Abstract
 
 We obtain a common asymptotic equivalent for Gaussian mixture entropy, weakly proper kernel-score encoding and sequential log loss. The relative error is uniform over the number of atoms and their prescribed masses. Each group of position coordinates incurs a penalty determined by the remaining mass. For kernel scores the observation region changes the degree cost by a factor of two. The proof counts reachable rounding reports, bounds the volume of a polynomial moment image and uses a local projection rule for arbitrary observation sequences.
