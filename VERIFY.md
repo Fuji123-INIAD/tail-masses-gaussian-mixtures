@@ -1,18 +1,25 @@
 # Reproduction
 
-From this directory with CPython 3.12.3 and NumPy 2.2.6, run
+Run the checks in a clean checkout before rebuilding the PDF. The recorded runs used CPython 3.12.3 and NumPy 2.2.6. Use a Python 3.12 virtual environment because isolated mode excludes packages installed with `pip install --user`. From the repository root in a POSIX shell, run
 
 ```sh
-OPENBLAS_NUM_THREADS=1 python3 -I -B check.py
-pdflatex -no-shell-escape -halt-on-error -interaction=nonstopmode paper.tex
-pdflatex -no-shell-escape -halt-on-error -interaction=nonstopmode paper.tex
-pdflatex -no-shell-escape -halt-on-error -interaction=nonstopmode paper.tex
-pdfinfo paper.pdf
-pdftotext -layout paper.pdf -
-pdftoppm -scale-to 900 -gray paper.pdf render
+python3.12 -m venv ../.venv-mixtures
+. ../.venv-mixtures/bin/activate
+python3 -m pip install numpy==2.2.6
+python3 -IB -X utf8 verify.py
 ```
 
-Use an ordinary working copy for generated files. Compare stdout with results.txt. Do not disable assertions. The build used pdfTeX 1.40.25, TeX Live 2023/Debian. Font and timestamp differences can change PDF hashes. SHA256SUMS identifies the distributed snapshot. No network or data files are required.
+If the dependencies are already available in the active environment, run just the last command. Keep assertions enabled. The verifier checks `SHA256SUMS`, runs `check.py` with one OpenBLAS thread and compares its output with `results.txt`, allowing for line endings. Numerical libraries and platforms can affect rounding. The checks run offline and cover finite cases only.
+
+## Optional PDF build
+
+Run these commands in a separate working copy. Rebuilding overwrites `paper.pdf`. The distributed PDF was built with pdfTeX 1.40.25 (TeX Live 2023, Debian). Fonts and timestamps can change its checksum.
+
+```sh
+pdflatex -no-shell-escape -halt-on-error -interaction=nonstopmode paper.tex
+pdflatex -no-shell-escape -halt-on-error -interaction=nonstopmode paper.tex
+pdflatex -no-shell-escape -halt-on-error -interaction=nonstopmode paper.tex
+```
 
 ## Coverage of the tests
 
@@ -28,10 +35,9 @@ The coefficients exp(−h²/2) h^k sqrt(3^k/k!)/Δ have total squared norm at mo
 
 Choose the smallest positive K with tail mass at most T^(−2). The normalizer adds this mass and the sum of the scaled variances of x^k to one. The update divides by the actual pre-update numerator. Joint log mixtures are evaluated with log-add-exp. At each horizon, the two maxima are taken separately over the seven baseline sequences in `check.py` (six constant and one alternating) and all M constant grid-midpoint sequences. No random training is involved. The guarantee concerns exact arithmetic. Exponentiation can overflow on extreme observations in this small demonstration.
 
-The final test forms 62 two-dimensional finite differences from direct Gaussian evaluations at stencil points, compares with the hyperbolic-sine formula, and eliminates the same unknown score constant with one even-degree anchor. The check uses tolerance 1e−8 and includes both observation scales. It is separate from the exact rank tests.
+The Gaussian evaluation test forms 62 two-dimensional finite differences from direct Gaussian evaluations at stencil points, compares with the hyperbolic-sine formula, and eliminates the same unknown score constant with one even-degree anchor. The check uses tolerance 1e−8 and includes both observation scales. It is separate from the exact rank tests.
 
-
-The final scalar check shares the actual projection increment function with the simulation. At base density one, feature 0.1 and current parameter −1, the log ratio is 0.094311 and the distance-decrease bound is 0.100833. This check directly exercises the dependence of the update on the current predictor.
+The scalar check and the simulation use the same function to compute the projection increment. At base density one, feature 0.1 and current parameter −1, the log ratio is 0.094311 and the distance-decrease bound is 0.100833. This check directly exercises the dependence of the update on the current predictor.
 
 ## Additional test of grid rounding
 
