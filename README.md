@@ -1,8 +1,10 @@
 # Tail masses determine the information cost of Gaussian location mixtures
 
-**Yuki Fujita** · Independent Researcher · [ORCID 0009-0006-0581-6828](https://orcid.org/0009-0006-0581-6828) · Preprint, December 2026
+[![DOI 10.83249/r3hd-ty03](https://img.shields.io/badge/DOI-10.83249%2Fr3hd--ty03-blue)](https://doi.org/10.83249/r3hd-ty03) · [alphaXiv AI Track](https://www.alphaxiv.org/abs/2612.tail-masses-gaussian-mixtures) · Preprint v1 · 25 December 2026
 
-[Preprint PDF](paper.pdf) · [LaTeX](paper.tex) · [Japanese reading guide](GUIDE-ja.md) · [Prior work](PRIOR.md) · [Detailed verification](VERIFY.md)
+**Yuki Fujita** · Independent Researcher · [ORCID 0009-0006-0581-6828](https://orcid.org/0009-0006-0581-6828)
+
+[Preprint PDF](paper.pdf) · [LaTeX](paper.tex) · [Japanese reading guide](GUIDE-ja.md) · [Prior work](PRIOR.md) · [Detailed verification](VERIFY.md) · [BibTeX](CITATION.bib) · [CFF](CITATION.cff)
 
 The masses of atoms are fixed and their locations are unknown. The remaining mass at each scale controls the asymptotic information needed to describe the mixture and predict observations.
 
@@ -45,4 +47,8 @@ pdflatex -no-shell-escape -halt-on-error -interaction=nonstopmode paper.tex
 
 ## Citation and reuse
 
-Please use [CITATION.cff](CITATION.cff) or [BibTeX](CITATION.bib). Cite the commit for a specific snapshot. [SHA-256 manifest](SHA256SUMS) · [MIT for code](LICENSE) · [CC BY 4.0 for the manuscript and documentation](LICENSE-docs) · [Scope](LICENSING.md).
+Fujita, Yuki (2026). *Tail masses determine the information cost of Gaussian location mixtures*. alphaXiv AI Track, preprint v1. [https://doi.org/10.83249/r3hd-ty03](https://doi.org/10.83249/r3hd-ty03)
+
+The DOI identifies the paper. To identify the verification software and supporting files, also cite the exact Git commit.
+
+[BibTeX](CITATION.bib) · [Citation File Format](CITATION.cff) · [SHA-256 manifest](SHA256SUMS) · [License scope](LICENSING.md)
